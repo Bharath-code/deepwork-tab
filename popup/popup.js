@@ -1,38 +1,43 @@
 import { visibleItems, snoozeTargets } from '../lib/snooze.js';
 import { isPro } from '../lib/entitlement.js';
 import { weekSummary, fullSummary, shareText } from '../lib/receipt.js';
-import { restoreAction, titleFor, queueAfterAdd } from '../lib/queue.js';
-import { sessionState, formatRemaining, effectiveCap } from '../lib/session.js';
-import { RULE_DEFAULTS, countedTabs, inWorkHours } from '../lib/rules.js';
+import {
+  restoreAction,
+  titleFor,
+  queueAfterAdd,
+  filterByBucket,
+  queueStatus,
+  createSnapshot,
+  snapshotsAfterSave
+} from '../lib/queue.js';
+import { sessionState, formatRemaining } from '../lib/session.js';
+import { burstState, canStartBurst, createBurst, effectiveLiveCap } from '../lib/burst.js';
+import { reclaimedFocus, detectPeakInsight } from '../lib/insights.js';
+import { RULE_DEFAULTS, countedTabs, windowQueryFor, inWorkHours } from '../lib/rules.js';
 import { streakDays, missedYesterday, phase, topFeeling, reofferDue, frogCollapsed, isStale } from '../lib/habit.js';
 import { cleanThing, finishThing, thingsDoneThisWeek } from '../lib/ritual.js';
 import { lensSvg, capState } from '../shared/lens.js';
 import { cardModel, renderCard } from '../lib/card.js';
+import { PRICING_URL } from '../shared/config.js';
+import { domainOf, createFaviconNode } from '../shared/favicon.js';
+import { syncVaultNow } from '../shared/vault-sync.js';
 
 const $ = (id) => document.getElementById(id);
 let frogOpen = false;
+let activeBucket = 'today';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function domainOf(url) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return '';
-  }
-}
 
 function localDay(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** Compositor-only exit animation (zero layout height thrashing). */
 function leave(el, how) {
-  if (reducedMotion) return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }).finished;
-  const h = el.offsetHeight;
+  if (reducedMotion) return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }).finished;
   const out = how === 'up'
-    ? [{ transform: 'none', opacity: 1, height: `${h}px` }, { transform: 'translateY(-8px)', opacity: 0, height: '0px' }]
-    : [{ transform: 'none', opacity: 1, height: `${h}px` }, { transform: 'translateX(12px)', opacity: 0, height: '0px' }];
-  el.style.overflow = 'hidden';
-  return el.animate(out, { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).finished;
+    ? [{ transform: 'translate3d(0, 0, 0)', opacity: 1 }, { transform: 'translate3d(0, -8px, 0)', opacity: 0 }]
+    : [{ transform: 'translate3d(0, 0, 0)', opacity: 1 }, { transform: 'translate3d(12px, 0, 0)', opacity: 0 }];
+  return el.animate(out, { duration: 160, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }).finished;
 }
 
 function ago(ts) {
@@ -44,21 +49,22 @@ function ago(ts) {
   return `${Math.floor(h / 24)}d`;
 }
 
-function renderHeader(count, cap, { active, remainingMs, timeLeft, offHours, resume, streak }) {
+function renderHeader(count, cap, { active, burstActive, remainingMs, burstRemainingMs, timeLeft, offHours, resume, streak }) {
   const state = capState(count, cap);
   document.body.classList.toggle('near', state === 'near' && !offHours);
   document.body.classList.toggle('resting', offHours);
-  $('lens').innerHTML = lensSvg(count, cap, 52, 5, active ? timeLeft : null);
+  $('lens').innerHTML = lensSvg(count, cap, 52, 5, active ? timeLeft : burstActive ? burstRemainingMs / (30 * 60000) : null);
   $('count').textContent = count;
   $('cap').textContent = cap;
   const lead = offHours ? `Resting until ${resume}`
-    : active ? `Focus · ${formatRemaining(remainingMs)} left`
+    : active ? `Focus - ${formatRemaining(remainingMs)} left`
+    : burstActive ? `Burst - ${formatRemaining(burstRemainingMs)} left`
     : { over: `Close ${count - cap} to get under`, at: 'New tabs pause', near: 'One left', calm: '' }[state];
   const days = streakDays(streak);
-  const run = days ? `day ${days} · ${phase(days).toLowerCase()}` : '';
+  const run = days ? `day ${days} - ${phase(days).toLowerCase()}` : '';
   const miss = missedYesterday(streak) ? 'Missed yesterday. Today keeps it alive.' : '';
   $('lens').classList.toggle('automatic', days >= 66);
-  $('stateLine').textContent = [lead, run, miss].filter(Boolean).join(' · ');
+  $('stateLine').textContent = [lead, run, miss].filter(Boolean).join(' - ');
 }
 
 function renderReceipt(weekLog, pro, streak) {
@@ -71,7 +77,12 @@ function renderReceipt(weekLog, pro, streak) {
   $('upsell').hidden = pro;
   if (!hasAny) return;
   $('rIntercepts').textContent = intercepts;
-  $('rQueued').textContent = queued;
+  const reclaimed = reclaimedFocus(weekLog);
+  $('rReclaimed').textContent = reclaimed.label;
+  $('rReclaimed').title = `Estimated ~12 minutes protected per held moment (${reclaimed.held} held)`;
+  const insight = detectPeakInsight(weekLog);
+  $('rInsightRow').hidden = !insight;
+  if (insight) $('rInsightRow').textContent = insight.summary;
   const days = streakDays(streak);
   $('rStreak').textContent = days;
   $('rStreakCell').hidden = !days;
@@ -104,21 +115,32 @@ function renderReceipt(weekLog, pro, streak) {
 }
 
 async function render() {
-  const [{ cap, queue = [], streak, weekLog = [], session = null, sessionPrefs = { cap: 3, mins: 50 }, oneThing }, allTabs, pro, rules] = await Promise.all([
-    chrome.storage.local.get({ cap: 7, queue: [], streak: null, weekLog: [], session: null, sessionPrefs: { cap: 3, mins: 50 }, oneThing: null }),
-    chrome.tabs.query({ windowType: 'normal' }),
+  const [{ cap, queue = [], snapshots = [], streak, weekLog = [], session = null, burst = null, sessionPrefs = { cap: 3, mins: 50 }, oneThing }, pro, rules] = await Promise.all([
+    chrome.storage.local.get({ cap: 7, queue: [], snapshots: [], streak: null, weekLog: [], session: null, burst: null, sessionPrefs: { cap: 3, mins: 50 }, oneThing: null }),
     isPro(),
     chrome.storage.local.get(RULE_DEFAULTS)
   ]);
+  const allTabs = await chrome.tabs.query(windowQueryFor(rules));
+  const upsell = $('upsell');
+  if (upsell) upsell.href = PRICING_URL;
   const tabs = countedTabs(allTabs, rules);
   const { active, remainingMs } = sessionState(session);
-  const liveCap = effectiveCap(cap, session);
-  $('sessionBar').hidden = !pro || active;
+  const bState = burstState(burst);
+  const liveCap = effectiveLiveCap({ baseCap: cap, session, burst });
+
+  $('lensFlow').textContent = `Flow (${cap})`;
+  $('lensFlow').classList.toggle('active-flow', !bState.active && !active);
+  $('lensBurst').hidden = bState.active;
+  $('lensEndBurst').hidden = !bState.active;
   $('sessionStart').hidden = !pro || active;
+  $('burstHint').hidden = true;
+
   const offHours = !active && !inWorkHours(rules.schedule);
   renderHeader(tabs.length, liveCap, {
     active,
+    burstActive: bState.active,
     remainingMs,
+    burstRemainingMs: bState.remainingMs,
     timeLeft: remainingMs / (sessionPrefs.mins * 60000),
     offHours,
     resume: rules.schedule?.start,
@@ -156,12 +178,52 @@ async function render() {
     return;
   }
 
-  const shown = pro
-    ? queue.map((item, i) => ({ item, i })).filter(({ item }) => visibleItems([item]).length)
-    : queue.map((item, i) => ({ item, i }));
+  const qStatus = queueStatus(queue);
+  $('queueWarn').hidden = !qStatus.nearLimit;
+
+  const bucketed = filterByBucket(queue, activeBucket);
+  const shown = bucketed.map((item) => ({ item, i: queue.indexOf(item) })).filter(({ item, i }) => {
+    if (i < 0) return false;
+    if (activeBucket === 'snoozed' || activeBucket === 'all') return true;
+    return pro ? visibleItems([item]).length > 0 : true;
+  });
   $('empty').hidden = shown.length > 0;
-  $('exportBtn').hidden = shown.length === 0;
-  $('shelfCount').textContent = shown.length || '';
+  $('exportBtn').hidden = queue.length === 0;
+  $('shelfCount').textContent = queue.length || '';
+
+  // Render saved Project Snapshots
+  $('snapBox').hidden = snapshots.length === 0;
+  const snapList = $('snapList');
+  snapList.replaceChildren();
+  for (const snap of snapshots) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.className = 'snap-name';
+    name.textContent = `${snap.name} (${snap.tabs.length})`;
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'peer-btn';
+    openBtn.textContent = 'Open';
+    openBtn.addEventListener('click', async () => {
+      for (const t of snap.tabs.slice(0, 8)) {
+        await chrome.storage.local.set({ restoringUrl: t.url });
+        await chrome.tabs.create({ url: t.url, active: false });
+      }
+      window.close();
+    });
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'peer-btn';
+    delBtn.textContent = 'x';
+    delBtn.setAttribute('aria-label', `Delete snapshot ${snap.name}`);
+    delBtn.addEventListener('click', async () => {
+      const nextSnaps = snapshots.filter((s) => s.id !== snap.id);
+      await chrome.storage.local.set({ snapshots: nextSnaps });
+      render();
+    });
+    li.append(name, openBtn, delBtn);
+    snapList.appendChild(li);
+  }
 
   if (pro) {
     const hiddenCount = queue.length - shown.length;
@@ -179,18 +241,13 @@ async function render() {
     closeSnoozeMenu();
   }
 
-  shown.forEach(({ item, i }, n) => {
+  shown.forEach(({ item, i }) => {
     const li = document.createElement('li');
-    li.style.setProperty('--i', Math.min(n, 4));
     li.classList.toggle('stale', isStale(item));
     const name = item.title || item.url;
     const domain = domainOf(item.url);
 
-    const mark = document.createElement('span');
-    mark.className = 'mark';
-    mark.setAttribute('aria-hidden', 'true');
-    mark.textContent = domain.charAt(0);
-    li.appendChild(mark);
+    li.appendChild(createFaviconNode(item.url, 16, 'site-fav'));
 
     const text = document.createElement('span');
     text.className = 'row-text';
@@ -200,7 +257,7 @@ async function render() {
     title.title = item.url;
     const meta = document.createElement('span');
     meta.className = 'row-meta';
-    meta.textContent = [domain, ago(item.ts), item.group].filter(Boolean).join(' · ');
+    meta.textContent = [domain, ago(item.ts), item.group].filter(Boolean).join(' - ');
     text.append(title, meta);
     if (item.note) {
       const note = document.createElement('span');
@@ -214,23 +271,26 @@ async function render() {
     acts.className = 'acts';
 
     const open = document.createElement('button');
+    open.type = 'button';
     open.className = 'open';
-    open.textContent = 'Open ↵';
+    open.textContent = 'Open';
     open.setAttribute('aria-label', `Open ${name}`);
     open.addEventListener('click', () => restoreItem(item, i, li));
     acts.appendChild(open);
 
     if (pro) {
       const zzz = document.createElement('button');
+      zzz.type = 'button';
       zzz.className = 'zzz';
-      zzz.textContent = '☾';
+      zzz.textContent = 'Zzz';
       zzz.setAttribute('aria-label', `Snooze ${name}`);
       zzz.addEventListener('click', () => openSnoozeMenu(i, li, zzz));
       acts.appendChild(zzz);
     }
 
     const del = document.createElement('button');
-    del.textContent = '×';
+    del.type = 'button';
+    del.textContent = 'x';
     del.setAttribute('aria-label', `Remove ${name} from shelf`);
     del.addEventListener('click', () => dismissAt(i, li));
     acts.appendChild(del);
@@ -308,14 +368,14 @@ function hideSwap() {
 }
 
 async function restoreItem(item, index, li) {
-  const [tabs, { cap, session = null }, rules] = await Promise.all([
-    chrome.tabs.query({ windowType: 'normal' }),
-    chrome.storage.local.get({ cap: 7, session: null }),
+  const [{ cap, session = null, burst = null }, rules] = await Promise.all([
+    chrome.storage.local.get({ cap: 7, session: null, burst: null }),
     chrome.storage.local.get(RULE_DEFAULTS)
   ]);
+  const tabs = await chrome.tabs.query(windowQueryFor(rules));
   const openUrls = tabs.map((t) => t.url).filter(Boolean);
   const enforced = sessionState(session).active || inWorkHours(rules.schedule);
-  const liveCap = enforced ? effectiveCap(cap, session) : Infinity;
+  const liveCap = enforced ? effectiveLiveCap({ baseCap: cap, session, burst }) : Infinity;
   const plan = restoreAction({ cap: liveCap, tabCount: countedTabs(tabs, rules).length, queuedUrl: item.url, openUrls });
 
   if (plan.action === 'focus') {
@@ -443,19 +503,31 @@ $('sessionStart').addEventListener('click', async () => {
 
 $('settingsBtn').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
+let exportResetTimer = null;
 $('exportBtn').addEventListener('click', async () => {
   const { queue = [] } = await chrome.storage.local.get('queue');
   if (!queue.length) return;
-  const md = queue.map((item) => `- [${item.title || item.url}](${item.url})${item.note ? ` — ${cleanThing(item.note)}` : ''}`).join('\n');
+  const md = queue.map((item) => `- [${item.title || item.url}](${item.url})${item.note ? ` - ${cleanThing(item.note)}` : ''}`).join('\n');
   await navigator.clipboard.writeText(md);
-  const label = `Copied ${queue.length} link${queue.length === 1 ? '' : 's'} ✓`;
+  const label = `Copied ${queue.length} link${queue.length === 1 ? '' : 's'}`;
   $('status').textContent = label;
-  $('exportBtn').textContent = label;
-  $('exportBtn').classList.add('copied');
-  setTimeout(() => {
-    $('exportBtn').textContent = 'Copy shelf as Markdown';
-    $('exportBtn').classList.remove('copied');
-  }, 2000);
+  const btn = $('exportBtn');
+  const idle = btn.querySelector('.lbl-idle');
+  const done = btn.querySelector('.lbl-done');
+  if (idle && done) {
+    done.textContent = label;
+    idle.dataset.hidden = 'true';
+    done.dataset.hidden = 'false';
+  }
+  btn.classList.add('copied');
+  clearTimeout(exportResetTimer);
+  exportResetTimer = setTimeout(() => {
+    if (idle && done) {
+      idle.dataset.hidden = 'false';
+      done.dataset.hidden = 'true';
+    }
+    btn.classList.remove('copied');
+  }, 1800);
 });
 
 $('undoBtn').addEventListener('click', restoreUndo);
@@ -514,5 +586,53 @@ $('frogBtn').addEventListener('click', () => {
 $('oneDone').addEventListener('click', async () => {
   const { oneThing, doneDays } = await chrome.storage.local.get(['oneThing', 'doneDays']);
   if (oneThing) await chrome.storage.local.set(finishThing(oneThing, doneDays));
+  render();
+});
+
+$('gtdTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-bucket]');
+  if (!btn) return;
+  activeBucket = btn.dataset.bucket;
+  for (const b of $('gtdTabs').querySelectorAll('button')) {
+    b.setAttribute('aria-selected', String(b === btn));
+  }
+  render();
+});
+
+$('lensBurst').addEventListener('click', async () => {
+  const { cap = 7, session = null, burst = null } = await chrome.storage.local.get(['cap', 'session', 'burst']);
+  const check = canStartBurst({ burst, session, baseCap: cap });
+  if (!check.ok) {
+    $('burstHint').textContent = check.reason;
+    $('burstHint').hidden = false;
+    return;
+  }
+  const created = createBurst({ reason: 'Popup research burst' });
+  if (created.ok) {
+    await chrome.storage.local.set({ burst: created.burst });
+    render();
+  }
+});
+
+$('lensEndBurst').addEventListener('click', async () => {
+  const { burst = null } = await chrome.storage.local.get('burst');
+  if (burst) {
+    await chrome.storage.local.set({ burst: { ...burst, endsAt: Date.now() - 1000 } });
+  }
+  render();
+});
+
+$('snapSaveBtn').addEventListener('click', async () => {
+  const rules = await chrome.storage.local.get(RULE_DEFAULTS);
+  const allTabs = await chrome.tabs.query(windowQueryFor(rules));
+  const open = countedTabs(allTabs, rules);
+  const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const snap = createSnapshot(`Workspace ${stamp}`, open);
+  if (!snap) return;
+  const { snapshots = [], queue = [], oneThing = null } = await chrome.storage.local.get(['snapshots', 'queue', 'oneThing']);
+  const next = snapshotsAfterSave(snapshots, snap);
+  await chrome.storage.local.set({ snapshots: next });
+  syncVaultNow({ queue, snapshots: next, oneThing }).catch(() => {});
+  $('status').textContent = `Saved ${snap.tabs.length} tabs to snapshot.`;
   render();
 });

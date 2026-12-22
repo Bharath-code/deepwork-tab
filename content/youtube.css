@@ -4,6 +4,12 @@ html.dwt-depandora ytd-watch-next-secondary-results-renderer,
 html.dwt-depandora #comments,
 html.dwt-depandora ytd-reel-shelf-renderer,
 html.dwt-depandora ytd-rich-shelf-renderer,
+html.dwt-depandora ytd-shorts,
+html.dwt-depandora a[title="Shorts"],
+html.dwt-depandora ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html.dwt-depandora .ytp-ce-element,
+html.dwt-depandora .ytp-endscreen-content,
+html.dwt-depandora .ytp-videowall-still,
 html.dwt-depandora ytd-browse[page-subtype="home"] #contents {
   display: none !important;
 }

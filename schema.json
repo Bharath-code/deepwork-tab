@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "properties": {
+    "defaultCap": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "title": "Default tab cap",
+      "description": "Organization default open-tab limit across windows."
+    },
+    "enforceCap": {
+      "type": "boolean",
+      "title": "Lock cap to organization limit",
+      "description": "When true, local cap cannot exceed defaultCap."
+    },
+    "exemptDomains": {
+      "type": "array",
+      "items": { "type": "string" },
+      "title": "Always-allowed work domains",
+      "description": "Up to 10 internal or work domains exempted from tab limits."
+    },
+    "teamQuietHours": {
+      "type": "object",
+      "title": "Team quiet hours schedule",
+      "properties": {
+        "on": { "type": "boolean" },
+        "days": { "type": "array", "items": { "type": "integer" } },
+        "start": { "type": "string" },
+        "end": { "type": "string" }
+      }
+    },
+    "teamLicenseToken": {
+      "type": "string",
+      "title": "Team offline ECDSA license key",
+      "description": "Pre-provisions Pro/Team features across managed browsers without individual key pasting."
+    },
+    "teamId": {
+      "type": "string",
+      "title": "Opaque team cohort ID",
+      "description": "Used only for opt-in k>=5 anonymized weekly focus counts."
+    }
+  }
+}

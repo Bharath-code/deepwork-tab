@@ -2,137 +2,225 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>DeepWork Tab — Settings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeepWork Tab - Settings</title>
+  <link rel="preload" href="../shared/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../shared/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../shared/tokens.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
+  <div class="field" aria-hidden="true"></div>
   <main>
-    <div id="settings">
+    <header class="page-head">
       <h1>DeepWork Tab</h1>
-      <p class="tagline muted">Your editor has a focus mode. Your browser doesn't.</p>
+      <p class="tagline muted">Your editor has a focus mode. Your browser has one too.</p>
+    </header>
 
-      <label>
-        <span>Why are you limiting your tabs?</span>
-        <em>You'll see this in your own words every time you try to loosen the limit.</em>
-        <textarea id="reason" rows="3" placeholder="e.g. I open 30 tabs to feel productive, then escape to YouTube. I want to finish things."></textarea>
-      </label>
+    <div id="settings" class="cards">
+      <section class="studio-card group-card">
+        <h2>Your limit and commitment</h2>
 
-      <label>
-        <span>Tab cap</span>
-        <em>Total across all windows. Lowering it is instant.</em>
-        <input id="cap" class="num" type="number" min="1" max="50">
-      </label>
+        <label class="field-block" for="reason">
+          <span class="field-title">Why are you limiting your tabs?</span>
+          <span class="field-hint" id="reasonHint">You will see this in your own words whenever you try to loosen the limit.</span>
+          <textarea id="reason" rows="3" aria-describedby="reasonHint" placeholder="I am someone who finishes what I start before opening new rabbit holes."></textarea>
+        </label>
 
-      <label class="row">
-        <input id="enabled" type="checkbox">
-        <span>Enforcement on</span>
-      </label>
+        <div class="cap-row">
+          <label class="field-block cap-field" for="cap">
+            <span class="field-title">Tab cap</span>
+            <span class="field-hint" id="capHint">Total across windows. Lowering is instant.</span>
+            <input id="cap" class="num" type="number" inputmode="numeric" min="1" max="50" aria-describedby="capHint">
+          </label>
 
-      <fieldset id="rules">
+          <label class="switch-row">
+            <input id="enabled" type="checkbox" class="switch">
+            <span>Enforcement active</span>
+          </label>
+        </div>
+      </section>
+
+      <fieldset id="rules" class="studio-card group-card">
         <legend>When and what counts</legend>
-        <label class="row">
-          <input id="exemptPinned" type="checkbox">
-          <span>Pinned tabs don't count</span>
+
+        <label class="switch-row">
+          <input id="exemptPinned" type="checkbox" class="switch">
+          <span>Pinned tabs do not count</span>
         </label>
-        <label>
-          <span>Always-allowed sites</span>
-          <em>Up to 10, one per line. They never count toward the cap and never pause.</em>
-          <textarea id="exemptDomains" rows="3" spellcheck="false" placeholder="mail.google.com&#10;calendar.google.com"></textarea>
+
+        <label class="switch-row">
+          <input id="countPopups" type="checkbox" class="switch">
+          <span>Count popup and app windows toward the cap</span>
         </label>
-        <label class="row">
-          <input id="schedOn" type="checkbox">
+
+        <label class="field-block" for="exemptDomains">
+          <span class="field-title">Always-allowed sites</span>
+          <span class="field-hint" id="exemptHint">Up to 10 domains, one per line. They never count toward the cap and never pause.</span>
+          <textarea id="exemptDomains" rows="3" spellcheck="false" aria-describedby="exemptHint" placeholder="mail.google.com&#10;calendar.google.com"></textarea>
+        </label>
+
+        <label class="switch-row">
+          <input id="schedOn" type="checkbox" class="switch">
           <span>Only enforce during work hours</span>
         </label>
-        <div id="schedBox" hidden>
+
+        <div id="schedBox" class="sched-box" hidden>
           <div class="times">
-            <label><span>From</span><input id="schedStart" type="time" required></label>
-            <label><span>To</span><input id="schedEnd" type="time" required></label>
+            <label class="field-block">
+              <span class="field-title">From</span>
+              <input id="schedStart" type="time" required>
+            </label>
+            <label class="field-block">
+              <span class="field-title">To</span>
+              <input id="schedEnd" type="time" required>
+            </label>
           </div>
           <div id="schedDays" class="days" role="group" aria-label="Work days">
-          <label class="day"><input type="checkbox" value="1"><span>Mon</span></label>
-          <label class="day"><input type="checkbox" value="2"><span>Tue</span></label>
-          <label class="day"><input type="checkbox" value="3"><span>Wed</span></label>
-          <label class="day"><input type="checkbox" value="4"><span>Thu</span></label>
-          <label class="day"><input type="checkbox" value="5"><span>Fri</span></label>
-          <label class="day"><input type="checkbox" value="6"><span>Sat</span></label>
-          <label class="day"><input type="checkbox" value="0"><span>Sun</span></label>
+            <label class="day"><input type="checkbox" value="1"><span>Mon</span></label>
+            <label class="day"><input type="checkbox" value="2"><span>Tue</span></label>
+            <label class="day"><input type="checkbox" value="3"><span>Wed</span></label>
+            <label class="day"><input type="checkbox" value="4"><span>Thu</span></label>
+            <label class="day"><input type="checkbox" value="5"><span>Fri</span></label>
+            <label class="day"><input type="checkbox" value="6"><span>Sat</span></label>
+            <label class="day"><input type="checkbox" value="0"><span>Sun</span></label>
           </div>
-          <p class="muted sched-note">Outside these hours the cap rests. A focus session still enforces.</p>
+          <p class="field-hint">Outside these hours the cap rests. A focus session still enforces.</p>
         </div>
       </fieldset>
 
-      <fieldset id="rituals">
-        <legend>Your day</legend>
-        <label class="row">
-          <input id="ritualOne" type="checkbox">
+      <fieldset id="rituals" class="studio-card group-card">
+        <legend>Daily rituals</legend>
+        <label class="switch-row">
+          <input id="ritualOne" type="checkbox" class="switch">
           <span>Start my day with One Thing</span>
         </label>
-        <label class="row">
-          <input id="ritualShut" type="checkbox">
-          <span>A short shutdown when work ends</span>
+        <label class="switch-row">
+          <input id="ritualShut" type="checkbox" class="switch">
+          <span>Short shutdown when work ends</span>
         </label>
-        <p class="muted sched-note">Both happen only inside work hours, once a day, and skip with Esc. Shutdown needs work hours turned on above.</p>
+        <p class="field-hint">Both appear at most once a day inside work hours and skip cleanly with Escape.</p>
       </fieldset>
 
-      <fieldset id="privacy">
-        <legend>Help improve DeepWork Tab</legend>
-        <label class="row">
-          <input id="telemetry" type="checkbox">
-          <span>Send a random ID once a day and anonymous counts</span>
-        </label>
-        <p class="muted sched-note">Never your tabs, sites or words. Applies at once. Turning it off asks our server to delete the ID and makes a new one.</p>
+      <fieldset id="vaultCard" class="studio-card group-card">
+        <legend>Local Markdown Vault</legend>
+        <p class="field-hint">Mirror your GTD shelf and project snapshots directly to a local .md file inside Obsidian, iCloud Drive, or Dropbox. Zero cloud servers.</p>
+        <p id="vaultState" class="field-hint" role="status">Not connected.</p>
+        <div class="inline-actions">
+          <button id="vaultConnectBtn" type="button">Connect local .md file</button>
+          <button id="vaultSyncBtn" type="button" hidden>Sync now</button>
+          <button id="vaultDisconnectBtn" type="button" class="ghost" hidden>Disconnect</button>
+        </div>
       </fieldset>
 
-      <p class="muted incognito-note">Does not run in Incognito unless you turn it on for this extension at chrome://extensions. That is Chrome's default, not a setting here.</p>
+      <fieldset id="pactCard" class="studio-card group-card">
+        <legend>Opt-in accountability pact</legend>
+        <p class="field-hint">Optionally notify a Slack or Discord webhook if you loosen your cap during work hours. Never sends URLs, domains, or browsing history.</p>
+        <label class="switch-row">
+          <input id="pactOn" type="checkbox" class="switch">
+          <span>Enable accountability webhook</span>
+        </label>
+        <label class="field-block" for="pactUrl">
+          <span class="field-title">HTTPS webhook URL</span>
+          <input id="pactUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://hooks.slack.com/services/...">
+        </label>
+        <p id="pactMsg" class="field-hint" role="status"></p>
+      </fieldset>
 
-      <button id="saveBtn" class="primary">Save</button>
-      <p id="status" class="muted" role="status"></p>
-      <p id="stillOver" class="muted" hidden></p>
-      <p id="pinHint" class="muted" hidden>Pin DeepWork Tab to the toolbar (puzzle icon, then pin) so the shelf is one click away. That is where shelved pages live.</p>
-      <p class="muted shortcuts-note">Alt+Shift+D opens the popup. Alt+Shift+Q shelves the current tab (and closes it if you have more than one).</p>
+      <fieldset id="slackCard" class="studio-card group-card">
+        <legend>Slack focus status shield</legend>
+        <p class="field-hint">Optionally set your Slack status to In Deep Work and pause notifications during Focus Sessions. Needs only users.profile:write and dnd:write.</p>
+        <label class="switch-row">
+          <input id="slackOn" type="checkbox" class="switch">
+          <span>Auto-update Slack status during focus sessions</span>
+        </label>
+        <label class="field-block" for="slackToken">
+          <span class="field-title">Slack user OAuth token</span>
+          <input id="slackToken" type="password" autocomplete="off" spellcheck="false" placeholder="xoxp-...">
+        </label>
+        <p id="slackMsg" class="field-hint" role="status"></p>
+      </fieldset>
+
+      <fieldset id="privacy" class="studio-card group-card">
+        <legend>Privacy and anonymous heartbeat</legend>
+        <label class="switch-row">
+          <input id="telemetry" type="checkbox" class="switch">
+          <span>Send a random ID once a day so we can measure retention</span>
+        </label>
+        <p class="field-hint">Never your tabs, sites, or words. Turning this off deletes the ID from the server and rotates it locally.</p>
+      </fieldset>
+
+      <div class="save-bar">
+        <button id="saveBtn" type="button" class="primary">Save changes</button>
+        <p id="status" class="muted" role="status"></p>
+      </div>
+
+      <p id="stillOver" class="notice" hidden></p>
+      <p id="pinHint" class="notice" hidden>Pin DeepWork Tab to the toolbar using the puzzle icon so your shelf stays one click away.</p>
+      <p class="field-hint">Shortcuts: Alt+Shift+D opens the popup. Alt+Shift+Q shelves the current tab.</p>
     </div>
 
-    <section id="license">
-      <h2>Pro</h2>
+    <section id="license" class="studio-card group-card pro-card">
+      <h2>Pro ownership</h2>
       <p id="licenseState" class="muted">Not activated.</p>
-      <label for="licenseKey">License key</label>
-      <input id="licenseKey" type="text" autocomplete="off" spellcheck="false" placeholder="paste your key">
-      <button id="licenseBtn">Activate</button>
-      <p id="licenseMsg" role="status"></p>
-      <p id="youtubePerm" class="muted" hidden></p>
-      <button id="youtubeBtn" hidden>Allow on YouTube</button>
+      <label class="field-block" for="licenseKey">
+        <span class="field-title">License key</span>
+        <input id="licenseKey" type="text" autocomplete="off" spellcheck="false" placeholder="Paste your offline key...">
+      </label>
+      <div class="inline-actions">
+        <button id="licenseBtn" type="button" class="primary">Activate key</button>
+      </div>
+      <p id="licenseMsg" class="muted" role="status"></p>
+      <p id="youtubePerm" class="field-hint" hidden></p>
+      <div class="inline-actions" id="depandoraRow" hidden>
+        <button id="youtubeBtn" type="button" data-origin="*://www.youtube.com/*" data-site="YouTube">Allow on YouTube</button>
+        <button id="xBtn" type="button" data-origin="*://x.com/*" data-site="X">Allow on X</button>
+        <button id="redditBtn" type="button" data-origin="*://www.reddit.com/*" data-site="Reddit">Allow on Reddit</button>
+        <button id="linkedinBtn" type="button" data-origin="*://www.linkedin.com/*" data-site="LinkedIn">Allow on LinkedIn</button>
+      </div>
 
-      <div id="sessionBox" hidden>
+      <div id="sessionBox" class="session-box" hidden>
         <h3>Ultra focus session</h3>
-        <p id="sessionState" class="muted" role="status"></p>
-        <label for="sessionCap">Cap during the session</label>
-        <input id="sessionCap" type="number" min="1" max="20" value="3">
-        <label for="sessionMins">Minutes</label>
-        <input id="sessionMins" type="number" min="5" max="240" value="50">
-        <button id="sessionBtn">Start session</button>
+        <p id="sessionState" class="field-hint" role="status"></p>
+        <div class="times">
+          <label class="field-block" for="sessionCap">
+            <span class="field-title">Session cap</span>
+            <input id="sessionCap" class="num" type="number" inputmode="numeric" min="1" max="20" value="3">
+          </label>
+          <label class="field-block" for="sessionMins">
+            <span class="field-title">Minutes</span>
+            <input id="sessionMins" class="num" type="number" inputmode="numeric" min="5" max="240" value="50">
+          </label>
+        </div>
+        <button id="sessionBtn" type="button" class="primary">Start session</button>
       </div>
     </section>
   </main>
 
   <p id="announce" class="sr-only" aria-live="polite"></p>
+
+  <!-- Zoom-safe modal: header/body scroll while footer stays pinned -->
   <div id="gate" class="gate" hidden>
-    <div class="gate-card glass" role="alertdialog" aria-labelledby="gateTitle" aria-describedby="gateReason gateChange">
-      <div class="breath-ring">
-        <svg viewBox="0 0 220 220" aria-hidden="true">
-          <circle class="arc-track" cx="110" cy="110" r="104"></circle>
-          <circle id="arc" class="arc" cx="110" cy="110" r="104" pathLength="1" transform="rotate(-90 110 110)"></circle>
-        </svg>
-        <div id="breath" class="breath-orb"></div>
-        <div class="breath-text">
-          <span id="caption">Breathe in</span>
-          <span id="timer" class="num" role="timer" aria-live="off">1:00</span>
+    <div class="gate-card studio-card" role="alertdialog" aria-labelledby="gateTitle" aria-describedby="gateReason gateChange">
+      <div class="gate-body">
+        <div class="breath-ring">
+          <svg viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="arc-track" cx="110" cy="110" r="104"></circle>
+            <circle id="arc" class="arc" cx="110" cy="110" r="104" pathLength="1" transform="rotate(-90 110 110)"></circle>
+          </svg>
+          <div id="breath" class="breath-orb"></div>
+          <div class="breath-text">
+            <span id="caption">Breathe in</span>
+            <span id="timer" class="num" role="timer" aria-live="off">1:00</span>
+          </div>
         </div>
+        <p id="gateTitle" class="field-hint">You wrote this to yourself:</p>
+        <p id="gateReason"></p>
+        <p id="gateChange" class="field-hint"></p>
       </div>
-      <p id="gateTitle" class="muted">You wrote this to yourself:</p>
-      <p id="gateReason"></p>
-      <p id="gateChange" class="muted"></p>
-      <button id="cancelBtn">Keep my limit <kbd>esc</kbd></button>
+      <div class="gate-footer">
+        <button id="cancelBtn" type="button" class="primary">Keep my limit <kbd>Esc</kbd></button>
+      </div>
     </div>
   </div>
 

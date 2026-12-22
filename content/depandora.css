@@ -1,0 +1,20 @@
+/* X (Twitter) - hide algorithmic home timeline and right-rail distraction modules while keeping direct posts, search, and DMs usable */
+html.dwt-depandora-x[data-dwt-route="home"] div[aria-label="Timeline: Your Home Timeline"],
+html.dwt-depandora-x div[aria-label="Timeline: Trending now"],
+html.dwt-depandora-x aside[aria-label="Who to follow"] {
+  display: none !important;
+}
+
+/* Reddit - hide home infinite feed and popular/trending rails while keeping direct post threads and search readable */
+html.dwt-depandora-reddit[data-dwt-route="home"] shreddit-feed,
+html.dwt-depandora-reddit[data-dwt-route="home"] main .ListingLayout-outerContainer,
+html.dwt-depandora-reddit aside[aria-label="Popular Communities"],
+html.dwt-depandora-reddit recent-posts {
+  display: none !important;
+}
+
+/* LinkedIn - hide home feed updates and news module while keeping direct profiles, jobs, and messaging usable */
+html.dwt-depandora-linkedin[data-dwt-route="home"] main .scaffold-finite-scroll__content,
+html.dwt-depandora-linkedin aside.scaffold-layout__aside section.news-module {
+  display: none !important;
+}

@@ -1,13 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { API_ORIGIN } from '../shared/config.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
 
-test('no install-time host access beyond the ping worker', () => {
-  // Static content_scripts matches add an install warning; YouTube is registered after the optional grant.
+test('no install-time host access beyond the configured API worker', () => {
   assert.equal(manifest.content_scripts, undefined);
-  assert.deepEqual(manifest.host_permissions, ['https://deepwork-tab-ping.kumarbharath63.workers.dev/*']);
-  assert.ok(manifest.optional_host_permissions.includes('*://www.youtube.com/*'));
+  assert.deepEqual(manifest.host_permissions, [`${API_ORIGIN}/*`]);
   assert.ok(manifest.permissions.includes('scripting'));
+  assert.ok(manifest.permissions.includes('favicon'));
+  for (const origin of [
+    '*://www.youtube.com/*',
+    '*://x.com/*',
+    '*://www.reddit.com/*',
+    '*://www.linkedin.com/*'
+  ]) {
+    assert.ok(manifest.optional_host_permissions.includes(origin), `missing optional host ${origin}`);
+  }
 });

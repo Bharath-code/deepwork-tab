@@ -2,28 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DeepWork Tab</title>
   <link rel="preload" href="../shared/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../shared/tokens.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header>
+  <header class="head-card">
     <span id="lens"></span>
     <div class="status">
       <span class="count num"><span id="count"></span> <span class="of">of <span id="cap"></span></span></span>
       <span id="stateLine" class="state"></span>
     </div>
-    <button id="settingsBtn" class="icon" aria-label="Settings">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    <button id="settingsBtn" type="button" class="icon" aria-label="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
     </button>
   </header>
 
-  <div id="sessionBar" hidden>
-    <button id="sessionStart" class="ghost" hidden>Start a focus session</button>
+  <div class="lens-bar" role="group" aria-label="Focus mode">
+    <button id="lensFlow" type="button" class="lens-pill">Flow</button>
+    <button id="lensBurst" type="button" class="lens-pill">30m Burst</button>
+    <button id="lensEndBurst" type="button" class="lens-pill active-burst" hidden>End Burst</button>
+    <button id="sessionStart" type="button" class="lens-pill" hidden>Focus Sprint</button>
   </div>
+  <p id="burstHint" class="reoffer" hidden></p>
 
-  <p class="one-thing" id="oneThing" hidden><span class="voice-label">Today is for</span><span id="oneThingText"></span><button id="oneDone" class="ghost">Done</button></p>
+  <p class="one-thing" id="oneThing" hidden>
+    <span class="voice-label">Today is for</span>
+    <span id="oneThingText"></span>
+    <button id="oneDone" type="button" class="ghost">Done</button>
+  </p>
   <p class="reoffer" id="reoffer" hidden></p>
 
   <section class="shelf">
@@ -31,17 +40,41 @@
       <h2>Shelf</h2>
       <span id="shelfCount" class="num muted"></span>
     </div>
-    <button id="frogBtn" class="ghost frog" hidden></button>
+    <div id="gtdTabs" class="gtd-tabs" role="tablist" aria-label="Shelf buckets">
+      <button type="button" role="tab" data-bucket="today" aria-selected="true">Today</button>
+      <button type="button" role="tab" data-bucket="snoozed" aria-selected="false">Snoozed</button>
+      <button type="button" role="tab" data-bucket="someday" aria-selected="false">Someday</button>
+      <button type="button" role="tab" data-bucket="all" aria-selected="false">All</button>
+    </div>
+    <p id="queueWarn" class="reoffer" hidden>Shelf is nearing capacity. Export or sync to your local Markdown vault so nothing is ever lost.</p>
+    <button id="frogBtn" type="button" class="ghost frog" hidden></button>
     <ul id="queue"></ul>
     <div id="swap" hidden>
-      <p class="swap-lead">You're at the cap. Close one to open this.</p>
+      <p class="swap-lead">You are at the cap. Close one to open this.</p>
       <p id="swapTarget" class="swap-target num"></p>
       <ul id="swapTabs"></ul>
-      <button id="swapCancel" class="ghost">Cancel</button>
+      <button id="swapCancel" type="button" class="ghost">Cancel</button>
     </div>
-    <p id="empty" class="empty" hidden>Nothing shelved. Good sign.</p>
-    <button id="exportBtn" class="ghost" hidden>Copy shelf as Markdown</button>
-    <div id="undoBar" class="undo" hidden>Removed from shelf <button id="undoBtn" class="ghost">Undo <kbd>Z</kbd></button></div>
+    <p id="empty" class="empty" hidden>Nothing shelved here. Good sign.</p>
+    <div class="shelf-foot">
+      <button id="exportBtn" type="button" class="ghost export-btn" hidden>
+        <span class="btn-label-stack">
+          <span class="lbl-idle">Copy shelf as Markdown</span>
+          <span class="lbl-done" data-hidden="true">Copied shelf</span>
+        </span>
+      </button>
+      <button id="snapSaveBtn" type="button" class="ghost export-btn">Save tabs as snapshot</button>
+    </div>
+    <div id="snapBox" class="snap-box" hidden>
+      <div class="section-head">
+        <h3>Snapshots</h3>
+      </div>
+      <ul id="snapList" class="snap-list"></ul>
+    </div>
+    <div id="undoBar" class="undo" hidden>
+      <span>Removed from shelf</span>
+      <button id="undoBtn" type="button" class="ghost">Undo <kbd>Z</kbd></button>
+    </div>
     <p id="status" class="sr-only" role="status"></p>
   </section>
 
@@ -49,16 +82,17 @@
     <div class="section-head">
       <h2>This week</h2>
       <span id="shareRow" class="share" hidden>
-        <button id="shareBtn" class="ghost">Copy</button>
-        <button id="shareImg" class="ghost">Image</button>
-        <a id="shareX" class="ghost-link" href="#" target="_blank" rel="noopener">Post on X</a>
+        <button id="shareBtn" type="button" class="peer-btn">Copy</button>
+        <button id="shareImg" type="button" class="peer-btn">Image</button>
+        <a id="shareX" class="peer-btn" href="#" target="_blank" rel="noopener">Post on X</a>
       </span>
     </div>
     <dl class="numerals">
       <div id="rHeldCell"><dt>held</dt><dd class="num"><span id="rHeld">0</span> <span class="of">of <span id="rIntercepts">0</span></span></dd></div>
-      <div><dt>shelved</dt><dd id="rQueued" class="num">0</dd></div>
-      <div id="rStreakCell" hidden><dt>days under cap</dt><dd id="rStreak" class="num">0</dd></div>
+      <div><dt>reclaimed</dt><dd id="rReclaimed" class="num">0m</dd></div>
+      <div id="rStreakCell" hidden><dt>days</dt><dd id="rStreak" class="num">0</dd></div>
     </dl>
+    <p id="rInsightRow" class="insight" hidden></p>
     <p id="rFeelRow" class="top" hidden>Most reaches: <span id="rFeel" class="num"></span></p>
     <p id="rTopRow" class="top" hidden>Top pull: <span id="rTop" class="num"></span></p>
     <div id="receiptFull" hidden>
@@ -67,7 +101,7 @@
       <ul id="rDomains" class="domains"></ul>
     </div>
     <!-- The only upgrade surface in the product. Never the intercept. -->
-    <a id="upsell" class="upsell" href="https://deepwork-tab.kumarbharath63.workers.dev/#pricing" target="_blank" rel="noopener">Still losing the afternoon to one site? →</a>
+    <a id="upsell" class="upsell" href="#" target="_blank" rel="noopener">Still losing the afternoon to one site? -></a>
   </section>
   <script type="module" src="popup.js"></script>
 </body>

@@ -13,11 +13,10 @@
   --bg: var(--ground);
   --card: var(--surface);
   --muted: var(--ink-2);
-  --accent: var(--lumen);
-  --accent-ink: var(--on-lumen);
-  --accent-text: var(--lumen-ink);
+  --accent-text: var(--accent-ink);
+  --accent-on: var(--on-accent);
 
-  --calm: var(--lumen);
+  --calm: var(--accent);
   --heat: var(--ember);
   --dim: var(--line);
   --ok: var(--settled);
@@ -147,7 +146,7 @@ main > .bleed { max-width: none; padding-inline: 0; }
   padding: 0 var(--s6);
   border-radius: 999px;
   background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   font: 600 1.0625rem/1 var(--sans);
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -270,7 +269,7 @@ main > .bleed { max-width: none; padding-inline: 0; }
   background: color-mix(in srgb, var(--heat) 30%, var(--band));
 }
 
-.tab-field .lit { background: var(--lumen); }
+.tab-field .lit { background: var(--accent); }
 
 .ratio figcaption {
   margin-top: var(--s5);
@@ -283,7 +282,7 @@ main > .bleed { max-width: none; padding-inline: 0; }
 
 .ratio figcaption span { display: inline-flex; align-items: center; gap: var(--s2); }
 
-.swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--lumen); flex: none; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; background: var(--accent); flex: none; }
 .swatch-heat { background: color-mix(in srgb, var(--heat) 60%, var(--band)); }
 .ratio .muted-cap { color: var(--band-muted); }
 
@@ -496,13 +495,13 @@ main > .bleed { max-width: none; padding-inline: 0; }
 .i-btn-primary {
   background: var(--accent);
   border-color: var(--accent-text);
-  color: var(--accent-ink);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
 .i-btn-primary kbd {
-  color: var(--accent-ink);
-  border-color: color-mix(in srgb, var(--accent-ink) 35%, transparent);
+  color: var(--on-accent);
+  border-color: color-mix(in srgb, var(--on-accent) 35%, transparent);
   background: transparent;
 }
 

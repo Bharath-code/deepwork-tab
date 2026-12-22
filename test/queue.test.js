@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { queueAfterAdd, titleFor, restoreAction, queueCurrentPlan } from '../lib/queue.js';
+import {
+  queueAfterAdd,
+  titleFor,
+  restoreAction,
+  queueCurrentPlan,
+  bucketOf,
+  filterByBucket,
+  queueStatus,
+  createSnapshot,
+  snapshotsAfterSave
+} from '../lib/queue.js';
 
 test('queueAfterAdd prepends a new url and does not mutate the input', () => {
   const queue = [{ url: 'https://a.example', title: 'a', ts: 1 }];
@@ -62,4 +72,31 @@ test('queueCurrentPlan refuses chrome/extension/intercept urls and will not clos
   assert.equal(queueCurrentPlan({ tabCount: 5, url: interceptBase + '?target=x', interceptBase }).action, 'noop');
   assert.equal(queueCurrentPlan({ tabCount: 1, url: 'https://a.example', interceptBase }).action, 'enqueue-keep');
   assert.equal(queueCurrentPlan({ tabCount: 5, url: 'https://a.example', interceptBase }).action, 'enqueue-close');
+});
+
+test('GTD bucketOf and filterByBucket classify today, snoozed, and aged someday items', () => {
+  const now = 1_800_000_000_000;
+  const day = 86_400_000;
+  const items = [
+    { url: 'https://today.example', ts: now - 1000 },
+    { url: 'https://snoozed.example', ts: now - 1000, snoozedUntil: now + 3600_000 },
+    { url: 'https://old.example', ts: now - 9 * day }
+  ];
+  assert.equal(bucketOf(items[0], now), 'today');
+  assert.equal(bucketOf(items[1], now), 'snoozed');
+  assert.equal(bucketOf(items[2], now), 'someday');
+  assert.equal(filterByBucket(items, 'today', now).length, 1);
+  assert.equal(filterByBucket(items, 'snoozed', now).length, 1);
+  assert.equal(filterByBucket(items, 'someday', now).length, 1);
+  assert.equal(filterByBucket(items, 'all', now).length, 3);
+});
+
+test('queueStatus flags near-limit and snapshots save deduplicated by name', () => {
+  assert.equal(queueStatus(new Array(10).fill({})).nearLimit, false);
+  assert.equal(queueStatus(new Array(460).fill({})).nearLimit, true);
+  const snap = createSnapshot('API Debug', [{ url: 'https://a.example', title: 'A' }, { url: 'chrome://settings' }], 100);
+  assert.equal(snap.tabs.length, 1);
+  const list = snapshotsAfterSave([{ id: 'old', name: 'api debug', ts: 50, tabs: [] }], snap);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].ts, 100);
 });

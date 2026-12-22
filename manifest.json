@@ -3,11 +3,16 @@
   "name": "DeepWork Tab",
   "version": "0.3.0",
   "description": "Your editor has a focus mode. Your browser doesn't. Cap your tabs, queue the rest.",
-  "permissions": ["tabs", "storage", "alarms", "scripting"],
+  "permissions": ["tabs", "storage", "alarms", "scripting", "favicon"],
   "host_permissions": [
     "https://deepwork-tab-ping.kumarbharath63.workers.dev/*"
   ],
-  "optional_host_permissions": ["*://www.youtube.com/*"],
+  "optional_host_permissions": [
+    "*://www.youtube.com/*",
+    "*://x.com/*",
+    "*://www.reddit.com/*",
+    "*://www.linkedin.com/*"
+  ],
   "background": {
     "service_worker": "background/service-worker.js",
     "type": "module"
@@ -21,6 +26,9 @@
     }
   },
   "options_page": "options/options.html",
+  "storage": {
+    "managed_schema": "schema.json"
+  },
   "commands": {
     "_execute_action": {
       "suggested_key": { "default": "Alt+Shift+D" },

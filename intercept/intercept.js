@@ -1,21 +1,25 @@
-import { sessionState, effectiveCap, formatRemaining } from '../lib/session.js';
+import { sessionState, formatRemaining } from '../lib/session.js';
+import { burstState, canStartBurst, createBurst, effectiveLiveCap } from '../lib/burst.js';
 import { interceptsFor, rampDelayMs } from '../lib/ramp.js';
 import { isPro } from '../lib/entitlement.js';
 import { queueAfterAdd, titleFor } from '../lib/queue.js';
 import { wrapFocus } from '../lib/focus.js';
-import { RULE_DEFAULTS, countedTabs } from '../lib/rules.js';
+import { RULE_DEFAULTS, countedTabs, windowQueryFor } from '../lib/rules.js';
 import { FEELINGS, REOFFER_MS, reofferDue } from '../lib/habit.js';
 import { cleanThing } from '../lib/ritual.js';
+import { evaluateInterceptState, isHttpTarget } from '../lib/intercept.js';
 import { lensSvg } from '../shared/lens.js';
+import { domainOf, createFaviconNode } from '../shared/favicon.js';
 
 const params = new URLSearchParams(location.search);
+const fromNewTab = params.has('target');
 const target = params.get('target') || '';
-const hasTarget = /^https?:\/\//i.test(target);
+const targetTitleParam = params.get('title') || '';
+const hasTarget = isHttpTarget(target);
 
-/** Calm lines only — never guilt, never urgency. Rotate to avoid banner blindness. */
 const HEADLINES = [
-  "You're at your limit.",
-  'One more tab won’t help.',
+  'Pause before the next tab.',
+  'One more tab will not help.',
   'Pause. What were you doing?',
   'This is the moment that matters.',
   'Is this the thing?',
@@ -27,22 +31,12 @@ let acting = false;
 let feeling = '';
 let listShown = false;
 let queueArmed = true;
-// Resolves once the ramp has decided whether to hold the button. Keyboard paths
-// wait on it so a fast q/Enter cannot outrun the decision.
 let rampPending = Promise.resolve();
 let skipAnim = null;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function announce(msg) {
   $('status').textContent = msg;
-}
-
-function domainOf(url) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return '';
-  }
 }
 
 function localDay(d = new Date()) {
@@ -67,9 +61,9 @@ let liveCapShown = 0;
 let sessionLine = '';
 
 function renderMeta(open) {
-  $('lens').innerHTML = lensSvg(open, liveCapShown);
-  const tail = sessionLine || (open > liveCapShown ? `${open - liveCapShown} over` : 'new tabs wait here');
-  $('meta').textContent = `${open} of ${liveCapShown} open · ${tail}`;
+  $('lens').innerHTML = lensSvg(open, liveCapShown, 22, 2.6);
+  const tail = sessionLine || (open > liveCapShown ? `${open - liveCapShown} over` : 'at your limit');
+  $('meta').textContent = `${open} of ${liveCapShown} open - ${tail}`;
 }
 
 async function logEvent(eventType, domain = '', value = '') {
@@ -78,26 +72,38 @@ async function logEvent(eventType, domain = '', value = '') {
 
 let me = null;
 let session = null;
+let burst = null;
+let baseCapStored = 7;
 
 async function init() {
   document.documentElement.dataset.phase = dayPhase();
   $('headline').textContent = pickHeadline();
 
-  const [{ cap, reason, enabled, oneThing }, { session: storedSession = null }] = await Promise.all([
+  const [{ cap, reason, enabled, oneThing }, { session: storedSession = null, burst: storedBurst = null }] = await Promise.all([
     chrome.storage.local.get({ cap: 7, reason: '', enabled: true, oneThing: null }),
-    chrome.storage.local.get('session')
+    chrome.storage.local.get(['session', 'burst'])
   ]);
   session = storedSession;
+  burst = storedBurst;
+  baseCapStored = cap;
   const { active, remainingMs } = sessionState(session);
-  const liveCap = effectiveCap(cap, session);
+  const liveCap = effectiveLiveCap({ baseCap: cap, session, burst });
+  const burstEligible = canStartBurst({ burst, session, baseCap: cap });
+  $('burstBtn').hidden = !burstEligible.ok;
   me = await chrome.tabs.getCurrent();
   const allTabs = await countableTabs();
-  // No target: this tab only exists to run the intercept flow itself
-  // (e.g. first-run), so it shouldn't count against the user's own cap.
-  const tabs = hasTarget ? allTabs : allTabs.filter((t) => t.id !== me.id);
+  const decision = evaluateInterceptState({
+    enabled,
+    allCountedTabs: allTabs,
+    selfTabId: me?.id ?? null,
+    target,
+    fromNewTab,
+    liveCap
+  });
   liveCapShown = liveCap;
-  if (active) sessionLine = `focus session · ${formatRemaining(remainingMs)} left`;
-  renderMeta(hasTarget ? tabs.length - 1 : tabs.length);
+  if (active) sessionLine = `focus session - ${formatRemaining(remainingMs)} left`;
+  renderMeta(decision.openCount);
+
   if (oneThing?.text && oneThing.day === localDay()) {
     $('oneThingText').textContent = oneThing.text;
     $('oneThing').hidden = false;
@@ -105,10 +111,15 @@ async function init() {
     $('reason').textContent = reason;
     $('reason').hidden = false;
   }
+
   if (hasTarget) {
+    const readableTitle = titleFor(target, targetTitleParam);
+    $('targetTitle').textContent = readableTitle;
     $('targetUrl').textContent = shortUrl(target);
     $('targetUrl').title = target;
-    $('favicon').textContent = domainOf(target).charAt(0);
+    const fav = createFaviconNode(target, 20, 'favicon');
+    fav.id = 'favicon';
+    $('favicon').replaceWith(fav);
     $('targetX').hidden = false;
   } else {
     $('queueBtn').hidden = true;
@@ -117,15 +128,15 @@ async function init() {
     $('moreBtn').hidden = true;
     $('more').hidden = false;
     $('closeBtn').classList.add('primary');
-    $('whereto').textContent = 'Close one tab and you’re through. Its address is saved to your shelf.';
+    $('whereto').textContent = 'Close one tab and you are through. Its address is saved safely to your shelf.';
     $('whereto').hidden = false;
   }
-  if (!enabled || tabs.length <= liveCap) {
-    passThrough();
+
+  if (!decision.shouldIntercept) {
+    passThrough(decision.passThroughAction);
     return;
   }
-  // Snapshot the log before logging this visit: logEvent hands off to the service
-  // worker, so reading after it is a race on how fast the worker wakes.
+
   const { weekLog = [] } = await chrome.storage.local.get('weekLog');
   logEvent('intercept', hasTarget ? domainOf(target) : '');
   showFirstRunNoteOnce();
@@ -147,7 +158,7 @@ async function armRamp(weekLog) {
   $('ramp').hidden = false;
   const deadline = Date.now() + wait;
   const bar = $('rampBar').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: wait, fill: 'forwards' });
-  announce(`You have been here ${count + 1} times today. The shelve button unlocks in ${Math.ceil(wait / 1000)} seconds.`);
+  announce(`You have been here ${count + 1} times today. Shelve unlocks in ${Math.ceil(wait / 1000)} seconds.`);
   const finish = () => {
     if (queueArmed) return;
     clearInterval(tick);
@@ -170,7 +181,7 @@ async function showLastReason() {
   const { reasonsByDomain = {} } = await chrome.storage.local.get('reasonsByDomain');
   const text = reasonsByDomain[domainOf(target)];
   if (!text) return;
-  $('lastReasonText').textContent = `“${text}”`;
+  $('lastReasonText').textContent = `"${text}"`;
   $('lastReason').hidden = false;
 }
 
@@ -215,7 +226,7 @@ async function showReoffer() {
   const { queue = [] } = await chrome.storage.local.get('queue');
   const due = reofferDue(queue);
   if (!due) return;
-  $('reoffer').textContent = `Still want ${titleFor(due.url, due.title)}? It's been 10 minutes. It's on your shelf.`;
+  $('reoffer').textContent = `Still want ${titleFor(due.url, due.title)}? It has been 10 minutes. It is on your shelf.`;
   $('reoffer').hidden = false;
   due.remindAt = null;
   await chrome.storage.local.set({ queue });
@@ -247,9 +258,14 @@ async function closeSelf() {
   chrome.tabs.remove(me.id);
 }
 
-function passThrough() {
-  if (hasTarget) {
-    location.href = target;
+function passThrough(action = null) {
+  const next = action || (hasTarget
+    ? { type: 'navigate', url: target }
+    : fromNewTab
+      ? { type: 'navigate', url: 'chrome://newtab/' }
+      : { type: 'close' });
+  if (next.type === 'navigate') {
+    location.replace(next.url);
   } else {
     closeSelf();
   }
@@ -265,10 +281,11 @@ function waitOrSkip(ms) {
   });
 }
 
+/** Compositor-only transform + opacity flight (zero layout-property animation). */
 async function fileAway(line, sub) {
   const x = $('targetX');
   const chip = $('targetRow');
-  const k = firstIntercept ? 1.4 : 1;
+  const k = firstIntercept ? 1.3 : 1;
   $('choose').hidden = true;
   $('lastReason').hidden = true;
   const showSaved = () => {
@@ -280,33 +297,35 @@ async function fileAway(line, sub) {
     $('saved').hidden = false;
   };
   if (reducedMotion) {
-    chip.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+    chip.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'forwards' });
     showSaved();
-    return waitOrSkip(900);
+    return waitOrSkip(650);
   }
-  const before = chip.getBoundingClientRect().width;
-  $('targetUrl').textContent = domainOf(target);
-  chip.classList.add('pill');
-  chip.animate([{ width: `${before}px` }, { width: '160px' }], { duration: 120 * k, easing: 'cubic-bezier(.16,1,.3,1)' });
   const r = chip.getBoundingClientRect();
-  const dx = innerWidth - 40 - (r.left + r.width / 2);
-  const dy = -8 - (r.top + r.height / 2);
-  const travel = { duration: 480 * k, delay: 120 * k, fill: 'forwards' };
-  x.animate([{ transform: 'none' }, { transform: `translateX(${dx}px)` }], { ...travel, easing: 'cubic-bezier(.5,0,.9,.5)' });
-  chip.animate([
-    { transform: 'none', opacity: 1 },
-    { transform: `translateY(${dy * 0.7}px) scale(.6)`, opacity: 1, offset: 0.7 },
-    { transform: `translateY(${dy}px) scale(.35)`, opacity: 0 }
-  ], { ...travel, easing: 'cubic-bezier(.1,.5,.5,1)' });
-  await waitOrSkip(560 * k);
+  const dx = innerWidth - 48 - (r.left + r.width / 2);
+  const dy = -12 - (r.top + r.height / 2);
+  const travel = { duration: 380 * k, fill: 'forwards' };
+  x.animate(
+    [{ transform: 'translate3d(0, 0, 0)' }, { transform: `translate3d(${dx}px, 0, 0)` }],
+    { ...travel, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' }
+  );
+  chip.animate(
+    [
+      { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+      { transform: `translate3d(0, ${dy * 0.7}px, 0) scale(0.65)`, opacity: 0.95, offset: 0.65 },
+      { transform: `translate3d(0, ${dy}px, 0) scale(0.35)`, opacity: 0 }
+    ],
+    { ...travel, easing: 'cubic-bezier(0.1, 0.5, 0.5, 1)' }
+  );
+  await waitOrSkip(360 * k);
   showSaved();
-  return waitOrSkip(140 * k);
+  return waitOrSkip(220 * k);
 }
 
 function confirmThen(btn, label, fn) {
   btn.textContent = label;
   btn.classList.add('done');
-  setTimeout(fn, 700);
+  setTimeout(fn, 500);
 }
 
 async function queueIt() {
@@ -316,10 +335,10 @@ async function queueIt() {
   acting = true;
   const note = cleanThing($('intent').value);
   await logIntent();
-  await enqueue(target, target, note ? { note } : {});
+  await enqueue(target, targetTitleParam || target, note ? { note } : {});
   logEvent('outcome', '', 'queued');
   announce('Saved to your shelf');
-  await fileAway('Saved to your shelf ↗', '· taking you back to your work');
+  await fileAway('Saved to your shelf', '- taking you back to your work');
   closeSelf();
 }
 
@@ -330,10 +349,10 @@ async function laterIt() {
   acting = true;
   const note = cleanThing($('intent').value);
   await logIntent();
-  await enqueue(target, target, { remindAt: Date.now() + REOFFER_MS, ...(note ? { note } : {}) });
+  await enqueue(target, targetTitleParam || target, { remindAt: Date.now() + REOFFER_MS, ...(note ? { note } : {}) });
   logEvent('outcome', '', 'queued');
   announce('Saved. I will ask again in 10 minutes');
-  await fileAway('Saved ↗', '· I’ll ask again in 10 minutes');
+  await fileAway('Saved', '- I will ask again in 10 minutes');
   closeSelf();
 }
 
@@ -344,9 +363,9 @@ async function goBack() {
   await logIntent();
   logEvent('outcome', '', 'back');
   if (hasTarget) {
-    await enqueue(target, target, note ? { note } : {});
+    await enqueue(target, targetTitleParam || target, note ? { note } : {});
     announce('Saved to your shelf, just in case');
-    await fileAway('Saved, just in case ↗', '· it’s on your shelf');
+    await fileAway('Saved, just in case', '- waiting on your shelf');
     closeSelf();
   } else {
     closeSelf();
@@ -373,18 +392,14 @@ async function showTabs() {
     const li = document.createElement('li');
     li.style.setProperty('--i', Math.min(i, 5));
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.setAttribute('aria-label', `Close ${t.title || t.url}`);
     if (i < 9) {
       const key = document.createElement('kbd');
-      key.textContent = i + 1;
+      key.textContent = String(i + 1);
       btn.appendChild(key);
     }
-    if (t.favIconUrl && t.favIconUrl.startsWith('http')) {
-      const img = document.createElement('img');
-      img.src = t.favIconUrl;
-      img.alt = '';
-      btn.appendChild(img);
-    }
+    btn.appendChild(createFaviconNode(t.url, 16, 'tab-fav'));
     const title = document.createElement('span');
     title.className = 'title';
     title.textContent = t.title || t.url;
@@ -403,33 +418,39 @@ async function showTabs() {
         if (saved) await enqueue(t.url, t.title || t.url);
         await chrome.tabs.remove(t.id);
         announce(saved ? 'Closed. Its address is on your shelf' : 'Closed');
-        // With a pending target: one close frees a slot → go through.
-        // First-run / no-target: keep listing until under cap.
         if (hasTarget) {
           logEvent('outcome', '', 'swapped');
-          confirmThen(btn, 'Closed ✓', passThrough);
+          confirmThen(btn, 'Closed', passThrough);
         } else {
-          confirmThen(btn, 'Closed ✓', async () => {
-            const { cap } = await chrome.storage.local.get({ cap: 7 });
-            const liveCap = effectiveCap(cap, session);
+          confirmThen(btn, 'Closed', async () => {
+            const { cap, enabled: isEnabled, burst: latestBurst = null } = await chrome.storage.local.get({ cap: 7, enabled: true, burst: null });
+            const liveCap = effectiveLiveCap({ baseCap: cap, session, burst: latestBurst });
             const allLeft = await countableTabs();
-            const left = allLeft.filter((lt) => lt.id !== me.id);
-            if (left.length <= liveCap) {
+            const nextState = evaluateInterceptState({
+              enabled: isEnabled,
+              allCountedTabs: allLeft,
+              selfTabId: me.id,
+              target,
+              fromNewTab,
+              liveCap
+            });
+            if (!nextState.shouldIntercept) {
               logEvent('outcome', '', 'swapped');
-              passThrough();
+              passThrough(nextState.passThroughAction);
               return;
             }
             acting = false;
             listShown = false;
-            renderMeta(left.length);
-            announce(`${left.length - liveCap} more to close or shelve`);
+            renderMeta(nextState.openCount);
+            const remaining = fromNewTab ? nextState.openCount - liveCap + 1 : nextState.openCount - liveCap;
+            announce(`${remaining} more to close or shelve`);
             showTabs();
           });
         }
       } catch {
         acting = false;
         li.remove();
-        announce('That tab was already closed — pick another');
+        announce('That tab was already closed. Pick another.');
       }
     });
     li.appendChild(btn);
@@ -438,15 +459,13 @@ async function showTabs() {
   $('tablist').hidden = false;
   $('closeBtn').hidden = true;
   $('actions').classList.add('receded');
-  announce(`${candidates.length} open tabs listed — pick one to close`);
+  announce(`${candidates.length} open tabs listed. Pick one to close.`);
   list.querySelector('button')?.focus();
 }
 
 async function countableTabs() {
-  const [tabs, rules] = await Promise.all([
-    chrome.tabs.query({ windowType: 'normal' }),
-    chrome.storage.local.get(RULE_DEFAULTS)
-  ]);
+  const rules = await chrome.storage.local.get(RULE_DEFAULTS);
+  const tabs = await chrome.tabs.query(windowQueryFor(rules));
   return countedTabs(tabs, rules);
 }
 
@@ -470,6 +489,27 @@ $('queueBtn').addEventListener('click', queueIt);
 $('backBtn').addEventListener('click', goBack);
 $('laterBtn').addEventListener('click', laterIt);
 $('closeBtn').addEventListener('click', showTabs);
+$('burstBtn').addEventListener('click', async () => {
+  if (acting) return;
+  const check = canStartBurst({ burst, session, baseCap: baseCapStored });
+  if (!check.ok) {
+    $('whereto').textContent = check.reason;
+    $('whereto').hidden = false;
+    return;
+  }
+  const reasonText = $('intent').value.trim();
+  const created = createBurst({ reason: reasonText });
+  if (!created.ok) {
+    $('whereto').textContent = created.error;
+    $('whereto').hidden = false;
+    $('intent').focus();
+    return;
+  }
+  acting = true;
+  await chrome.storage.local.set({ burst: created.burst });
+  announce('Research Burst active for 30 minutes at cap 15');
+  passThrough();
+});
 
 function toggleMore() {
   if ($('moreBtn').hidden) return;
@@ -485,6 +525,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
   if (skipAnim) {
     skipAnim();
     return;
@@ -510,7 +551,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (listShown && e.key >= '1' && e.key <= '9') {
-    const n = e.key.charCodeAt(0) - 49; // '1' -> 0
+    const n = e.key.charCodeAt(0) - 49;
     const btn = $('tabs').querySelectorAll('button')[n];
     btn?.click();
   }

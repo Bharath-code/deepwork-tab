@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isExemptUrl, countedTabs, parseDomains, inWorkHours, rulesLoosen, RULE_DEFAULTS } from '../lib/rules.js';
+import {
+  isExemptUrl,
+  countedTabs,
+  parseDomains,
+  inWorkHours,
+  weeklyEnforcedMinutes,
+  rulesLoosen,
+  RULE_DEFAULTS
+} from '../lib/rules.js';
 
 const at = (day, hh, mm = 0) => new Date(2026, 8, 27 + day, hh, mm); // 2026-09-27 is a Sunday
 
@@ -51,13 +59,28 @@ test('schedule off or broken fails safe to enforcing', () => {
   assert.ok(inWorkHours(undefined, at(0, 3)));
 });
 
-test('loosening needs the gate, tightening does not', () => {
+test('weeklyEnforcedMinutes computes daytime, overnight, and off schedules', () => {
+  assert.equal(weeklyEnforcedMinutes({ on: false }), 10080);
+  assert.equal(weeklyEnforcedMinutes({ on: true, days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }), 5 * 9 * 60);
+  assert.equal(weeklyEnforcedMinutes({ on: true, days: [5], start: '22:00', end: '02:00' }), 4 * 60);
+});
+
+test('loosening needs the gate, tightening schedule does not', () => {
+  const monNoon = at(1, 12);
   const base = { ...RULE_DEFAULTS, exemptPinned: false };
-  assert.ok(rulesLoosen(base, { ...base, exemptPinned: true }));
-  assert.ok(rulesLoosen(base, { ...base, exemptDomains: ['slack.com'] }));
-  assert.ok(rulesLoosen(base, { ...base, schedule: { ...base.schedule, on: true } }));
-  const on = { ...base, exemptDomains: ['slack.com'], schedule: { ...base.schedule, on: true } };
-  assert.ok(!rulesLoosen(on, { ...on, exemptDomains: [] }));
-  assert.ok(!rulesLoosen(on, { ...on, schedule: { ...on.schedule, on: false } }));
-  assert.ok(!rulesLoosen(on, on));
+  assert.ok(rulesLoosen(base, { ...base, exemptPinned: true }, monNoon));
+  assert.ok(rulesLoosen(base, { ...base, countPopups: false }, monNoon));
+  assert.ok(rulesLoosen(base, { ...base, exemptDomains: ['slack.com'] }, monNoon));
+  assert.ok(rulesLoosen(base, { ...base, schedule: { ...base.schedule, on: true } }, monNoon));
+
+  const on = { ...base, exemptDomains: ['slack.com'], schedule: { on: true, days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00' } };
+  // Tightening exemptions, turning schedule off, or expanding hours is instant
+  assert.ok(!rulesLoosen(on, { ...on, exemptDomains: [] }, monNoon));
+  assert.ok(!rulesLoosen(on, { ...on, schedule: { ...on.schedule, on: false } }, monNoon));
+  assert.ok(!rulesLoosen(on, { ...on, schedule: { ...on.schedule, start: '08:00', end: '18:00' } }, monNoon));
+  assert.ok(!rulesLoosen(on, on, monNoon));
+
+  // Shrinking hours or shifting out of current active window triggers the gate
+  assert.ok(rulesLoosen(on, { ...on, schedule: { ...on.schedule, start: '10:00', end: '16:00' } }, monNoon));
+  assert.ok(rulesLoosen(on, { ...on, schedule: { ...on.schedule, start: '13:00', end: '22:00' } }, monNoon));
 });

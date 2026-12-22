@@ -1,36 +1,131 @@
 import { nextWake } from '../lib/snooze.js';
 import { effectiveCap, sessionState } from '../lib/session.js';
-import { RULE_DEFAULTS, countedTabs, isExemptUrl, inWorkHours } from '../lib/rules.js';
+import { burstState, effectiveLiveCap } from '../lib/burst.js';
+import { RULE_DEFAULTS, countedTabs, windowQueryFor, isExemptUrl, inWorkHours } from '../lib/rules.js';
 import { queueAfterAdd, titleFor, queueCurrentPlan } from '../lib/queue.js';
 import { loosened, easeCap } from '../lib/habit.js';
 import { dayOf, oneThingDue, nextShutdownAt, shutdownDue } from '../lib/ritual.js';
 import { lostIntercepts, rollup, shouldPing } from '../lib/usage.js';
+import { isPro, clearEntitlementCache } from '../lib/entitlement.js';
+import { validateWebhookUrl, buildPactPayload } from '../lib/pact.js';
+import { mergeWithManaged } from '../lib/managed.js';
+import { validateSlackToken, buildSlackFocusPayloads, buildSlackClearPayload } from '../lib/integrations.js';
+import { API_ORIGIN, UNINSTALL_URL } from '../shared/config.js';
 
 const DEFAULTS = { cap: 7, enabled: true, reason: '', onboarded: true };
 const INTERCEPT = chrome.runtime.getURL('intercept/intercept.html');
 const ONE_THING = chrome.runtime.getURL('ritual/onething.html');
 const SHUTDOWN = chrome.runtime.getURL('ritual/shutdown.html');
-const PING_URL = 'https://deepwork-tab-ping.kumarbharath63.workers.dev';
+const PING_URL = API_ORIGIN;
 const WEEK_MS = 7 * 86400000;
 const LOG_MAX = 400;
-const YT = {
-  id: 'youtube',
-  matches: ['*://www.youtube.com/*'],
-  css: ['content/youtube.css'],
-  js: ['content/youtube.js'],
-  runAt: 'document_start'
-};
+const DEPANDORA_SCRIPTS = [
+  {
+    id: 'youtube',
+    matches: ['*://www.youtube.com/*'],
+    css: ['content/youtube.css'],
+    js: ['content/youtube.js'],
+    runAt: 'document_start'
+  },
+  {
+    id: 'depandora-x',
+    matches: ['*://x.com/*'],
+    css: ['content/depandora.css'],
+    js: ['content/depandora.js'],
+    runAt: 'document_start'
+  },
+  {
+    id: 'depandora-reddit',
+    matches: ['*://www.reddit.com/*'],
+    css: ['content/depandora.css'],
+    js: ['content/depandora.js'],
+    runAt: 'document_start'
+  },
+  {
+    id: 'depandora-linkedin',
+    matches: ['*://www.linkedin.com/*'],
+    css: ['content/depandora.css'],
+    js: ['content/depandora.js'],
+    runAt: 'document_start'
+  }
+];
 
 async function cfg() {
   return chrome.storage.local.get(DEFAULTS);
 }
 
+async function readManagedPolicy() {
+  try {
+    if (!chrome.storage?.managed) return {};
+    return (await chrome.storage.managed.get(null)) || {};
+  } catch {
+    return {};
+  }
+}
+
+async function applyManagedPolicy() {
+  const managed = await readManagedPolicy();
+  if (!Object.keys(managed).length) return;
+  const local = await chrome.storage.local.get({ ...DEFAULTS, ...RULE_DEFAULTS, licenseToken: '' });
+  const merged = mergeWithManaged(local, managed);
+  await chrome.storage.local.set(merged);
+}
+
+async function syncSlackFocus(session) {
+  const { slack = null } = await chrome.storage.local.get('slack');
+  if (!slack?.enabled || !slack?.token) return;
+  const check = validateSlackToken(slack.token);
+  if (!check.valid) return;
+  const st = sessionState(session);
+  const headers = {
+    Authorization: `Bearer ${check.token}`,
+    'Content-Type': 'application/json; charset=utf-8'
+  };
+  try {
+    if (st.active) {
+      const { profileBody, dndMinutes } = buildSlackFocusPayloads({ endsAt: session.endsAt });
+      await fetch('https://slack.com/api/users.profile.set', { method: 'POST', headers, body: JSON.stringify(profileBody) });
+      await fetch(`https://slack.com/api/dnd.setSnooze?num_minutes=${dndMinutes}`, { method: 'POST', headers: { Authorization: headers.Authorization } });
+      chrome.alarms.create('slack-clear', { when: session.endsAt });
+    } else {
+      await fetch('https://slack.com/api/users.profile.set', { method: 'POST', headers, body: JSON.stringify(buildSlackClearPayload()) });
+      await chrome.alarms.clear('slack-clear');
+    }
+  } catch {}
+}
 async function activeCap() {
-  const [{ cap }, { session = null }] = await Promise.all([
+  const [{ cap }, { session = null, burst = null }] = await Promise.all([
     cfg(),
-    chrome.storage.local.get('session')
+    chrome.storage.local.get(['session', 'burst'])
   ]);
-  return effectiveCap(cap, session);
+  return effectiveLiveCap({ baseCap: cap, session, burst });
+}
+
+async function scheduleBurstEnd() {
+  const { burst = null } = await chrome.storage.local.get('burst');
+  const st = burstState(burst);
+  if (st.active) {
+    chrome.alarms.create('burst-end', { when: burst.endsAt });
+  } else {
+    await chrome.alarms.clear('burst-end');
+  }
+}
+
+async function notifyPact(change) {
+  const { pact = null, ...rules } = await chrome.storage.local.get({ pact: null, ...RULE_DEFAULTS });
+  if (!pact?.enabled || !pact?.url) return;
+  if (!inWorkHours(rules.schedule)) return;
+  const check = validateWebhookUrl(pact.url);
+  if (!check.valid) return;
+  const payload = buildPactPayload({ provider: check.provider, change });
+  try {
+    await fetch(check.url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch {}
 }
 
 const todayStr = () => new Date().toLocaleDateString('sv');
@@ -40,13 +135,30 @@ async function ensureStreak() {
   if (!streak) await chrome.storage.local.set({ streak: { startDay: todayStr(), longest: 0 } });
 }
 
-// Registered at runtime, not in the manifest: a static content_scripts entry
-// makes Chrome warn about youtube.com at install, even for free users.
+// Registered at runtime, not in the manifest: static content_scripts entries
+// make Chrome warn about sites at install, even for free users.
+// Enforces cryptographic Pro entitlement so spoofing storage.pro cannot unlock De-Pandora.
 async function syncYoutube() {
-  const granted = await chrome.permissions.contains({ origins: YT.matches });
-  const registered = (await chrome.scripting.getRegisteredContentScripts({ ids: [YT.id] })).length > 0;
-  if (granted && !registered) await chrome.scripting.registerContentScripts([YT]);
-  if (!granted && registered) await chrome.scripting.unregisterContentScripts({ ids: [YT.id] });
+  const pro = await isPro();
+  const { pro: storedPro } = await chrome.storage.local.get('pro');
+  if (storedPro !== pro) {
+    await chrome.storage.local.set({ pro });
+  }
+  const existing = await chrome.scripting.getRegisteredContentScripts({
+    ids: DEPANDORA_SCRIPTS.map((s) => s.id)
+  });
+  const registeredIds = new Set(existing.map((s) => s.id));
+
+  for (const script of DEPANDORA_SCRIPTS) {
+    const granted = await chrome.permissions.contains({ origins: script.matches });
+    const isReg = registeredIds.has(script.id);
+    if (pro && granted && !isReg) {
+      await chrome.scripting.registerContentScripts([script]);
+    }
+    if ((!pro || !granted) && isReg) {
+      await chrome.scripting.unregisterContentScripts({ ids: [script.id] });
+    }
+  }
 }
 
 chrome.permissions.onAdded.addListener(syncYoutube);
@@ -71,7 +183,7 @@ async function rescheduleSnooze() {
 }
 
 async function tabCount(rules) {
-  const tabs = await chrome.tabs.query({ windowType: 'normal' });
+  const tabs = await chrome.tabs.query(windowQueryFor(rules));
   return countedTabs(tabs, rules).length;
 }
 
@@ -93,7 +205,7 @@ function logEvent(type, domain = '', value = '') {
 }
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
-  chrome.runtime.setUninstallURL('https://deepwork-tab.kumarbharath63.workers.dev/uninstall');
+  chrome.runtime.setUninstallURL(UNINSTALL_URL);
   chrome.action.setBadgeText({ text: '' });
   if (reason === 'install') {
     await chrome.storage.local.set({
@@ -109,8 +221,10 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   chrome.alarms.create('ping', { periodInMinutes: 360 });
   if (reason === 'update') retireUnconsented();
   ensureStreak();
+  applyManagedPolicy();
   syncYoutube();
   scheduleShutdown();
+  scheduleBurstEnd();
   applyEase();
 });
 
@@ -143,14 +257,16 @@ chrome.commands.onCommand.addListener(async (command) => {
 
 chrome.runtime.onStartup.addListener(() => {
   ensureStreak();
+  applyManagedPolicy();
   syncYoutube();
   scheduleShutdown();
+  scheduleBurstEnd();
   shutdownTick();
   applyEase();
   chrome.action.setBadgeText({ text: '' });
 });
 
-async function interceptUrl(target) {
+async function interceptUrl(target, title = '') {
   const [cap, rules, { session = null }] = await Promise.all([
     activeCap(),
     chrome.storage.local.get(RULE_DEFAULTS),
@@ -165,7 +281,10 @@ async function interceptUrl(target) {
     await chrome.storage.local.remove('restoringUrl');
     if (target === restoringUrl) return null;
   }
-  return count <= cap ? null : `${INTERCEPT}?target=${encodeURIComponent(target)}`;
+  if (count <= cap) return null;
+  const q = new URLSearchParams({ target });
+  if (title && title !== target) q.set('title', title);
+  return `${INTERCEPT}?${q.toString()}`;
 }
 
 let ritualChain = Promise.resolve();
@@ -196,19 +315,23 @@ async function shutdownTick() {
   if (await claim('shutdownShown', shutdownDue)) chrome.tabs.create({ url: SHUTDOWN });
 }
 
-chrome.tabs.onCreated.addListener(async (tab) => {
-  const { enabled, onboarded } = await cfg();
-  if (!enabled || onboarded === false) return;
-  const target = tab.pendingUrl || tab.url || '';
-  if (target.startsWith(chrome.runtime.getURL(''))) return;
-  try {
-    if (await claim('oneThingAsked', oneThingDue)) {
-      await chrome.tabs.update(tab.id, { url: `${ONE_THING}?target=${encodeURIComponent(target)}` });
-      return;
-    }
-    const url = await interceptUrl(target);
-    if (url) await chrome.tabs.update(tab.id, { url });
-  } catch {}
+let createChain = Promise.resolve();
+
+chrome.tabs.onCreated.addListener((tab) => {
+  createChain = createChain.then(async () => {
+    const { enabled, onboarded } = await cfg();
+    if (!enabled || onboarded === false) return;
+    const target = tab.pendingUrl || tab.url || '';
+    if (target.startsWith(chrome.runtime.getURL(''))) return;
+    try {
+      if (await claim('oneThingAsked', oneThingDue)) {
+        await chrome.tabs.update(tab.id, { url: `${ONE_THING}?target=${encodeURIComponent(target)}` });
+        return;
+      }
+      const url = await interceptUrl(target, tab.title || '');
+      if (url) await chrome.tabs.update(tab.id, { url });
+    } catch {}
+  }).catch(() => {});
 });
 
 const post = (path, body) => fetch(PING_URL + path, { method: 'POST', mode: 'no-cors', body: JSON.stringify(body) });
@@ -242,6 +365,7 @@ async function retireUnconsented() {
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg.type === 'logEvent') logEvent(msg.eventType, msg.domain, msg.value);
   if (msg.type === 'telemetry') setTelemetry(msg.on === true);
+  if (msg.type === 'pactLoosen') notifyPact(msg.change || 'loosened focus limit');
   if (msg.type === 'afterRitual') {
     const web = /^https?:\/\//i.test(msg.target || '');
     const fallback = web ? msg.target : 'chrome://newtab/';
@@ -257,8 +381,18 @@ chrome.windows.onFocusChanged.addListener((id) => {
 });
 
 chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area === 'managed') {
+    applyManagedPolicy();
+    return;
+  }
   if (area !== 'local') return;
+  if (changes.licenseToken || changes.pro) {
+    clearEntitlementCache();
+    syncYoutube();
+  }
+  if (changes.session) syncSlackFocus(changes.session.newValue);
   if (changes.queue) rescheduleSnooze();
+  if (changes.burst) scheduleBurstEnd();
   if (changes.rituals || changes.schedule) scheduleShutdown();
   const capRaised = changes.cap && changes.cap.oldValue != null && changes.cap.newValue > changes.cap.oldValue;
   const disabled = changes.enabled && changes.enabled.oldValue === true && changes.enabled.newValue === false;
@@ -271,6 +405,14 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'snooze') {
     await rescheduleSnooze();
+    return;
+  }
+  if (alarm.name === 'burst-end') {
+    await scheduleBurstEnd();
+    return;
+  }
+  if (alarm.name === 'slack-clear') {
+    await syncSlackFocus(null);
     return;
   }
   if (alarm.name === 'shutdown' || alarm.name === 'shutdown-later') {

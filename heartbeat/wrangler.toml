@@ -2,7 +2,22 @@ name = "deepwork-tab-ping"
 main = "src/worker.js"
 compatibility_date = "2026-07-01"
 
-# Anonymous D14 pings only.
+# Primary storage: Cloudflare D1 SQLite (100,000 free writes/day, single-query D14 stats, Dodo order ledger).
+# Setup:
+#   wrangler d1 create deepwork-tab-db
+#   wrangler d1 execute deepwork-tab-db --remote --file=schema.sql
+#   wrangler secret put STATS_KEY
+#   wrangler secret put DODO_WEBHOOK_SECRET
+#   wrangler secret put LICENSE_PRIVATE_JWK
+#   wrangler secret put RESEND_API_KEY
+# Then uncomment and paste your database_id below:
+#
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "deepwork-tab-db"
+# database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Legacy KV fallback retained until D1 is provisioned in production.
 [[kv_namespaces]]
 binding = "PINGS"
 id = "aa7857d3d7df4cb480145a3956aaae33"

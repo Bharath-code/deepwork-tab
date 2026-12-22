@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>One thing at a time</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One thing at a time - DeepWork Tab</title>
   <link rel="preload" href="../shared/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../shared/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../shared/tokens.css">
@@ -11,58 +12,67 @@
 <body>
   <div class="field" aria-hidden="true"></div>
   <main>
-    <div class="meta rf-row" style="--i:-1">
-      <span id="lens"></span>
-      <span class="num" id="meta"></span>
-    </div>
-    <h1 id="headline" class="rf">You're at your limit.</h1>
-    <p class="voice rf-row" id="oneThing" style="--i:0" hidden><span class="voice-label">Today is for</span><span id="oneThingText"></span></p>
-    <p class="voice rf-row" id="reason" style="--i:0" hidden></p>
-
-    <div class="target-x rf-row" id="targetX" style="--i:1" hidden>
-      <div class="target glass" id="targetRow">
-        <span class="favicon num" id="favicon" aria-hidden="true"></span>
-        <span class="target-text">
-          <span class="target-label">You were opening</span>
-          <span class="target-url num" id="targetUrl"></span>
+    <article class="studio-card sheet rf">
+      <div class="meta-bar">
+        <span class="meta-pill">
+          <span id="lens"></span>
+          <span class="num" id="meta"></span>
         </span>
+        <button id="burstBtn" type="button" class="burst-pill" hidden>30m Research Burst</button>
       </div>
-    </div>
-    <p class="saved" id="saved" hidden></p>
 
-    <p class="recall rf-row" id="reoffer" style="--i:2" hidden></p>
-    <p class="recall rf-row" id="lastReason" style="--i:2" hidden>Last time you wrote: <span class="voice-inline" id="lastReasonText"></span></p>
+      <h1 id="headline">Pause before the next tab.</h1>
+      <p class="voice" id="oneThing" hidden><span class="voice-label">Today is for</span><span id="oneThingText"></span></p>
+      <p class="voice" id="reason" hidden></p>
 
-    <div id="choose">
-      <label class="intent rf-row" style="--i:3">
-        <span>What am I actually looking for?</span>
-        <input id="intent" type="text" placeholder="one honest sentence" autocomplete="off">
-      </label>
-
-      <div class="actions rf-late" id="actions">
-        <button id="queueBtn" class="primary">Shelve this page <kbd>Q</kbd></button>
-        <button id="closeBtn">Close one instead <kbd>C</kbd></button>
-        <button id="moreBtn" class="ghost" aria-expanded="false" aria-controls="more">More <kbd>M</kbd></button>
-      </div>
-      <div class="more" id="more" hidden>
-        <div class="feel" id="feel" role="group" aria-label="What is pulling you here? Optional">
-          <span class="muted">Feeling?</span>
-        </div>
-        <div class="actions">
-          <button id="laterBtn">Ask me in 10 min <kbd>L</kbd></button>
-          <button id="backBtn" class="ghost">Go back <kbd>esc</kbd></button>
+      <div class="target-x" id="targetX" hidden>
+        <div class="target" id="targetRow">
+          <span class="favicon" id="favicon" aria-hidden="true"></span>
+          <span class="target-text">
+            <span class="target-title" id="targetTitle"></span>
+            <span class="target-url num" id="targetUrl"></span>
+          </span>
         </div>
       </div>
-      <div class="ramp" id="ramp" hidden><span id="rampBar"></span></div>
-      <p class="note" id="whereto" hidden></p>
-      <p class="note" id="firstRunNote" hidden>First time here? Shelved pages aren't lost. They wait in the toolbar, one click away.</p>
-    </div>
-    <p id="status" class="sr-only" role="status"></p>
+      <p class="saved" id="saved" hidden></p>
 
-    <div class="tablist" id="tablist" hidden>
-      <p class="tablist-hint">Pick one to close. Its address goes to your shelf, then you're through.</p>
-      <ul id="tabs"></ul>
-    </div>
+      <p class="recall" id="reoffer" hidden></p>
+      <p class="recall" id="lastReason" hidden>Last time you wrote: <span class="voice-inline" id="lastReasonText"></span></p>
+
+      <div id="choose">
+        <label class="intent" for="intent">
+          <span>What are you actually looking for?</span>
+          <input id="intent" type="text" placeholder="One honest sentence..." autocomplete="off">
+        </label>
+
+        <div class="actions" id="actions">
+          <button id="queueBtn" type="button" class="primary">Shelve safely <kbd>Q</kbd></button>
+          <button id="closeBtn" type="button">Swap a tab <kbd>C</kbd></button>
+          <button id="moreBtn" type="button" class="ghost" aria-expanded="false" aria-controls="more">More <kbd>M</kbd></button>
+        </div>
+
+        <div class="more" id="more" hidden>
+          <div class="feel" id="feel" role="group" aria-label="What is pulling you here? Optional">
+            <span class="muted">Feeling?</span>
+          </div>
+          <div class="actions">
+            <button id="laterBtn" type="button">Ask me in 10 min <kbd>L</kbd></button>
+            <button id="backBtn" type="button" class="ghost">Go back <kbd>Esc</kbd></button>
+          </div>
+        </div>
+
+        <div class="ramp" id="ramp" hidden><span id="rampBar"></span></div>
+        <p class="note" id="whereto" hidden></p>
+        <p class="note" id="firstRunNote" hidden>First time here? Shelved pages are never lost. They wait in the toolbar, one click away.</p>
+      </div>
+
+      <p id="status" class="sr-only" role="status"></p>
+
+      <div class="tablist" id="tablist" hidden>
+        <p class="tablist-hint">Pick one open tab to close. Its address goes to your shelf, then you are through.</p>
+        <ul id="tabs"></ul>
+      </div>
+    </article>
   </main>
   <script type="module" src="intercept.js"></script>
 </body>

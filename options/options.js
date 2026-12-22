@@ -1,8 +1,11 @@
 import { sessionState, formatRemaining } from '../lib/session.js';
 import { wrapFocus } from '../lib/focus.js';
 import { missedYesterday, streakDays } from '../lib/habit.js';
-import { RULE_DEFAULTS, countedTabs, parseDomains, rulesLoosen } from '../lib/rules.js';
+import { RULE_DEFAULTS, countedTabs, windowQueryFor, parseDomains, rulesLoosen } from '../lib/rules.js';
 import { BREATH_SECONDS, CYCLE, INHALE, breathCaption, breathClock, announceAt, describeChange } from '../lib/breath.js';
+import { validateWebhookUrl } from '../lib/pact.js';
+import { validateSlackToken } from '../lib/integrations.js';
+import { getVaultStatus, connectVaultFile, disconnectVaultFile, syncVaultNow } from '../shared/vault-sync.js';
 
 const $ = (id) => document.getElementById(id);
 let current = {};
@@ -11,10 +14,8 @@ let breathAnims = [];
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function paintHints() {
-  const [{ cap, ...rules }, allTabs] = await Promise.all([
-    chrome.storage.local.get({ cap: 7, ...RULE_DEFAULTS }),
-    chrome.tabs.query({ windowType: 'normal' })
-  ]);
+  const { cap, ...rules } = await chrome.storage.local.get({ cap: 7, ...RULE_DEFAULTS });
+  const allTabs = await chrome.tabs.query(windowQueryFor(rules));
   const tabs = countedTabs(allTabs, rules);
   const extra = tabs.length - cap;
   $('stillOver').hidden = extra <= 0;
@@ -33,12 +34,19 @@ async function load() {
     enabled: true,
     reason: '',
     rituals: { oneThing: false, shutdown: false },
+    pact: { enabled: false, url: '' },
+    slack: { enabled: false, token: '' },
     ...RULE_DEFAULTS
   });
   $('ritualOne').checked = !!current.rituals.oneThing;
   $('ritualShut').checked = !!current.rituals.shutdown;
+  $('pactOn').checked = !!current.pact?.enabled;
+  $('pactUrl').value = current.pact?.url || '';
+  $('slackOn').checked = !!current.slack?.enabled;
+  $('slackToken').value = current.slack?.token || '';
   $('reason').value = current.reason;
   $('exemptPinned').checked = current.exemptPinned;
+  $('countPopups').checked = current.countPopups !== false;
   $('exemptDomains').value = current.exemptDomains.join('\n');
   $('schedOn').checked = current.schedule.on;
   $('schedStart').value = current.schedule.start;
@@ -50,15 +58,40 @@ async function load() {
   $('cap').value = current.cap;
   $('enabled').checked = current.enabled;
   $('telemetry').checked = (await chrome.storage.local.get('telemetry')).telemetry === 'yes';
+  await paintVault();
   await paintHints();
 }
 
+async function paintVault() {
+  const st = await getVaultStatus();
+  if (!st.supported) {
+    $('vaultState').textContent = 'File System Access API is not available in this browser view.';
+    $('vaultConnectBtn').hidden = true;
+    return;
+  }
+  if (!st.connected) {
+    $('vaultState').textContent = 'Not connected.';
+    $('vaultConnectBtn').hidden = false;
+    $('vaultSyncBtn').hidden = true;
+    $('vaultDisconnectBtn').hidden = true;
+    return;
+  }
+  $('vaultState').textContent = st.permission === 'granted'
+    ? `Connected to ${st.name}.`
+    : `Connected to ${st.name}. Click Sync now to confirm write permission.`;
+  $('vaultConnectBtn').hidden = true;
+  $('vaultSyncBtn').hidden = false;
+  $('vaultDisconnectBtn').hidden = false;
+}
+
 const breaksStreak = (next) => next.cap > current.cap || (!next.enabled && current.enabled);
-const needsGate = (next) => breaksStreak(next) || rulesLoosen(current, next);
+const pactDisabled = (next) => !!current.pact?.enabled && !next.pact?.enabled;
+const needsGate = (next) => breaksStreak(next) || rulesLoosen(current, next) || pactDisabled(next);
 
 function readRules() {
   return {
     exemptPinned: $('exemptPinned').checked,
+    countPopups: $('countPopups').checked,
     exemptDomains: parseDomains($('exemptDomains').value),
     schedule: {
       on: $('schedOn').checked,
@@ -82,11 +115,41 @@ async function apply(next) {
 }
 
 $('saveBtn').addEventListener('click', async () => {
+  const pactEnabled = $('pactOn').checked;
+  const pactRaw = $('pactUrl').value.trim();
+  let pactUrl = pactRaw;
+  if (pactEnabled) {
+    const check = validateWebhookUrl(pactRaw);
+    if (!check.valid) {
+      $('pactMsg').textContent = check.error;
+      $('status').textContent = check.error;
+      return;
+    }
+    pactUrl = check.url;
+  }
+  $('pactMsg').textContent = '';
+
+  const slackEnabled = $('slackOn').checked;
+  const slackRaw = $('slackToken').value.trim();
+  let slackToken = slackRaw;
+  if (slackEnabled) {
+    const sc = validateSlackToken(slackRaw);
+    if (!sc.valid) {
+      $('slackMsg').textContent = sc.error;
+      $('status').textContent = sc.error;
+      return;
+    }
+    slackToken = sc.token;
+  }
+  $('slackMsg').textContent = '';
+
   const next = {
     reason: $('reason').value.trim(),
     cap: Math.max(1, Math.min(50, parseInt($('cap').value, 10) || 7)),
     enabled: $('enabled').checked,
     rituals: { oneThing: $('ritualOne').checked, shutdown: $('ritualShut').checked },
+    pact: { enabled: pactEnabled, url: pactUrl },
+    slack: { enabled: slackEnabled, token: slackToken },
     ...readRules()
   };
   if (next.schedule.on && !next.schedule.days.length) {
@@ -103,7 +166,29 @@ $('saveBtn').addEventListener('click', async () => {
     const { active, remainingMs } = sessionState(session);
     if (active) {
       $('status').textContent = `Focus session ends in ${formatRemaining(remainingMs)}. Your cap is locked until then.`;
-      load();
+      $('vaultConnectBtn')?.addEventListener('click', async () => {
+  try {
+    const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
+    const res = await connectVaultFile(state);
+    if (res.ok) $('vaultState').textContent = `Connected and synced to ${res.name}.`;
+    await paintVault();
+  } catch {
+    $('vaultState').textContent = 'File selection cancelled.';
+  }
+});
+
+$('vaultSyncBtn')?.addEventListener('click', async () => {
+  const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
+  const res = await syncVaultNow(state, { requestPermission: true });
+  $('vaultState').textContent = res.ok ? `Synced to ${res.name}.` : 'Could not write to vault file. Try reconnecting.';
+});
+
+$('vaultDisconnectBtn')?.addEventListener('click', async () => {
+  await disconnectVaultFile();
+  await paintVault();
+});
+
+load();
       return;
     }
     openGate(next, breaksStreak(next));
@@ -149,8 +234,8 @@ function openGate(next, streakAtStake) {
   $('gateTitle').hidden = !current.reason;
   $('gateReason').classList.toggle('empty', !current.reason);
   $('gateReason').textContent = current.reason
-    ? `\u201c${current.reason}\u201d`
-    : "You didn't write a reason. Add one after this, so next time you hear your own words.";
+    ? `"${current.reason}"`
+    : "You did not write a reason yet. Add one after this so next time you hear your own words.";
   $('gateChange').textContent = `${change} It applies when the minute ends.`;
   chrome.storage.local.get('streak').then(({ streak }) => {
     if (!streak || !streakAtStake) return;
@@ -179,6 +264,7 @@ function openGate(next, streakAtStake) {
     if (!still()) $('breath').animate([{ transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: 520, easing: getComputedStyle(document.body).getPropertyValue('--spring') || 'ease-out' });
     await apply(next);
     chrome.runtime.sendMessage({ type: 'logEvent', eventType: 'loosen' }).catch(() => {});
+    chrome.runtime.sendMessage({ type: 'pactLoosen', change }).catch(() => {});
     setTimeout(() => {
       $('cancelBtn').disabled = false;
       closeGate();
@@ -189,7 +275,29 @@ function openGate(next, streakAtStake) {
 $('cancelBtn').addEventListener('click', () => {
   closeGate();
   $('announce').textContent = 'Cancelled. Your limit is unchanged.';
-  load();
+  $('vaultConnectBtn')?.addEventListener('click', async () => {
+  try {
+    const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
+    const res = await connectVaultFile(state);
+    if (res.ok) $('vaultState').textContent = `Connected and synced to ${res.name}.`;
+    await paintVault();
+  } catch {
+    $('vaultState').textContent = 'File selection cancelled.';
+  }
+});
+
+$('vaultSyncBtn')?.addEventListener('click', async () => {
+  const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
+  const res = await syncVaultNow(state, { requestPermission: true });
+  $('vaultState').textContent = res.ok ? `Synced to ${res.name}.` : 'Could not write to vault file. Try reconnecting.';
+});
+
+$('vaultDisconnectBtn')?.addEventListener('click', async () => {
+  await disconnectVaultFile();
+  await paintVault();
+});
+
+load();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -207,6 +315,28 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     next.focus();
   }
+});
+
+$('vaultConnectBtn')?.addEventListener('click', async () => {
+  try {
+    const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
+    const res = await connectVaultFile(state);
+    if (res.ok) $('vaultState').textContent = `Connected and synced to ${res.name}.`;
+    await paintVault();
+  } catch {
+    $('vaultState').textContent = 'File selection cancelled.';
+  }
+});
+
+$('vaultSyncBtn')?.addEventListener('click', async () => {
+  const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
+  const res = await syncVaultNow(state, { requestPermission: true });
+  $('vaultState').textContent = res.ok ? `Synced to ${res.name}.` : 'Could not write to vault file. Try reconnecting.';
+});
+
+$('vaultDisconnectBtn')?.addEventListener('click', async () => {
+  await disconnectVaultFile();
+  await paintVault();
 });
 
 load();

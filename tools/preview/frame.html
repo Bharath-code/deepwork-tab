@@ -1,16 +1,108 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<title>Popup frame</title>
-<link rel="stylesheet" href="/shared/tokens.css">
-<style>
-  body { height: 100vh; display: grid; place-items: center; background: var(--ground); }
-  iframe { width: 360px; height: 540px; border: 1px solid var(--line); border-radius: 14px; transform: scale(1.35); background: var(--surface); box-shadow: var(--glass-shadow); }
-</style>
-<iframe id="f" title="DeepWork Tab popup"></iframe>
-<script>
-  const f = document.getElementById('f');
-  f.addEventListener('load', () => setTimeout(() => (f.style.height = `${f.contentDocument.body.scrollHeight}px`), 600));
-  f.src = '/popup/popup.html' + location.search;
-</script>
+<head>
+  <meta charset="utf-8">
+  <title>Store Screenshot Frame</title>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <style>
+    body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: var(--ground);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      align-items: center;
+      gap: 44px;
+      padding: 56px 64px;
+    }
+    .copy {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+    .kicker {
+      align-self: flex-start;
+      font: 600 13px/1 var(--sans);
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      padding: 7px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    h1 {
+      font: 600 44px/1.08 var(--sans);
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    h1 em {
+      font-family: var(--voice);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent-ink);
+    }
+    p {
+      font: 400 18px/1.5 var(--sans);
+      color: var(--ink-2);
+      max-width: 34ch;
+    }
+    .stage {
+      display: grid;
+      place-items: center;
+      height: 100%;
+    }
+    iframe {
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      border-radius: 20px;
+      background: var(--ground);
+      box-shadow:
+        0 0 0 1px rgba(24, 24, 27, 0.06),
+        0 18px 48px -12px rgba(24, 24, 27, 0.16);
+    }
+    iframe.popup-mode {
+      width: 360px;
+      height: 640px;
+      transform: scale(1.05);
+    }
+    iframe.page-mode {
+      width: 680px;
+      height: 700px;
+    }
+  </style>
+</head>
+<body>
+  <div class="field" aria-hidden="true"></div>
+  <div class="copy">
+    <span class="kicker" id="kicker">DeepWork Tab</span>
+    <h1 id="title">Pause before the <em>next</em> tab.</h1>
+    <p id="sub">A hard tab cap, a calm pause at the limit, and a safe GTD shelf where nothing gets lost.</p>
+  </div>
+  <div class="stage">
+    <iframe id="f" title="DeepWork Tab preview"></iframe>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const f = document.getElementById('f');
+    if (q.get('kicker')) document.getElementById('kicker').textContent = q.get('kicker');
+    if (q.get('title')) document.getElementById('title').textContent = q.get('title');
+    if (q.get('sub')) document.getElementById('sub').textContent = q.get('sub');
+    const mode = q.get('mode') === 'page' ? 'page-mode' : 'popup-mode';
+    f.className = mode;
+    const src = q.get('src') || '/popup/popup.html';
+    const pass = new URLSearchParams();
+    for (const k of ['s', 'target', 'titleParam', 'fill', 'click']) {
+      for (const v of q.getAll(k)) pass.append(k === 'titleParam' ? 'title' : k, v);
+    }
+    const qs = pass.toString();
+    f.src = qs ? `${src}?${qs}` : src;
+    if (mode === 'popup-mode') {
+      f.addEventListener('load', () => setTimeout(() => {
+        const h = Math.min(690, Math.max(420, f.contentDocument.body.scrollHeight + 4));
+        f.style.height = `${h}px`;
+      }, 500));
+    }
+  </script>
+</body>
 </html>
