@@ -83,7 +83,7 @@ The complete core habit is free, permanently:
 
   · Hard tab cap, enforced across all windows (new windows don't bypass it)
   · Calm full-page intercept with the "what am I actually looking for?" box
-  · 30-minute Research Burst valve (+5 temporary tabs, automatic snapback)
+  · 30-minute Research Burst valve (lifts cap up to 15 tabs, automatic snapback)
   · 60-second Breath Minute delay gate showing your own words
   · GTD Shelf (Today / Snoozed / Someday) with one-click restore, undo, and
     Project Snapshots
@@ -100,7 +100,7 @@ PRO — $39 launch one-time ownership ($49 standard), no subscription
 Pay once and own Pro offline forever. License keys are verified locally on your
 machine using public-key cryptography — no account and no recurring fee:
 
-  · Ultra Focus sessions — lock your cap during deep sprints
+  · Ultra Focus sessions — lock your cap for 5 to 240 minutes during deep sprints
   · Multi-site De-Pandora — optionally hide algorithmic feeds and sidebars on
     YouTube, X, Reddit, and LinkedIn (direct links and search still work;
     per-site permissions requested only when you opt in)

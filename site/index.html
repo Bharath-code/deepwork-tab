@@ -2,406 +2,621 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DeepWork Tab — a hard cap on open tabs, for Chrome</title>
-  <meta name="description" content="A focus mode for Chrome: a hard tab cap, a calm pause at the limit, and a shelf that loses nothing. Free, no account, nothing leaves your machine.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DeepWork Tab - Chrome Tab Limit, Focus Mode &amp; Tab Shelf</title>
+  <meta name="description" content="Cap open tabs in Chrome with a calm pause, a 30-minute Research Burst up to 15 tabs, a Today/Snoozed/Someday shelf, and local Markdown vault sync.">
   <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121413" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="DeepWork Tab — a hard cap on open tabs">
-  <meta property="og:description" content="It happened one reasonable tab at a time. A hard cap, a calm pause at the limit, a shelf that loses nothing, and one slow minute before you loosen it.">
+  <link rel="canonical" href="https://deepwork-tab.kumarbharath63.workers.dev/">
+  <meta property="og:title" content="DeepWork Tab - A Hard Cap on Open Tabs for Chrome">
+  <meta property="og:description" content="You never decided to open 41 tabs. Cap open tabs, pause before spiraling, shelve links to Markdown, and keep one quiet focus mode in Chrome.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://deepwork-tab.kumarbharath63.workers.dev/images/1-intercept.png">
   <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DeepWork Tab",
+    "applicationCategory": "ProductivityApplication",
+    "operatingSystem": "Chrome",
+    "description": "A focus mode for Chrome that caps open tabs, pauses before tab spirals, provides a 30-minute Research Burst valve, and saves shelved tabs locally to a GTD shelf and Markdown vault.",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free Forever",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Personal Pro Launch Ownership",
+        "price": "39",
+        "priceCurrency": "USD"
+      }
+    ]
+  }
+  </script>
   <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body data-phase="day">
 
-<main>
+<div class="field" aria-hidden="true"></div>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- ── Hero ─────────────────────────────────────────────── -->
-  <header class="hero">
-    <h1>You never decided to open 41&nbsp;tabs.</h1>
-    <div class="hero-side">
+<!-- Sticky Studio Navigation -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="DeepWork Tab home">
+      <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" stroke-dasharray="6.5 3.2" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="2.75" fill="currentColor"/>
+      </svg>
+      <span>DeepWork Tab</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#how-it-works">How it works</a>
+      <a href="#screens">Screens</a>
+      <a href="#pricing">Pricing</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+
+    <a class="btn-primary btn-nav" href="#notify">Get notified</a>
+    <!-- When the listing is approved, swap href to LISTING_URL and text to "Add to Chrome" -->
+  </div>
+</header>
+
+<main id="main-content">
+
+  <!-- Hero: Editorial Split + Live Interactive Intercept -->
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <p class="hero-kicker">Focus mode for Chrome</p>
+      <h1>You never decided to open 41&nbsp;tabs.</h1>
       <p class="lede">
-        DeepWork Tab is a focus mode for Chrome. It caps how many tabs you can
-        have open, and when you reach for the next one it stops you and asks what
-        you're actually looking for. Anything you shelve is saved, with the
-        sentence you wrote.
+        DeepWork Tab caps how many Chrome tabs stay open at once. Reach past your limit and it
+        pauses with one question, shelves the link with your note, or opens a 30-minute Research
+        Burst up to 15 tabs when you need the room.
       </p>
-      <div class="cta">
-        <a class="btn-primary" href="https://github.com/Bharath-code/deepwork-tab">Install free from source</a>
-        <!-- When the listing is approved, make this the primary and demote the one above:
-             <a class="btn-primary" href="LISTING_URL">Add to Chrome — free</a> -->
-      </div>
-      <p class="cta-note">Free. No account. Nothing about your browsing leaves your machine, and the code is public. Not on the Chrome Web Store yet: <a href="#notify">get one email when it is</a>.</p>
-    </div>
-  </header>
 
-  <!-- ── The problem ──────────────────────────────────────── -->
+      <div class="cta">
+        <a class="btn-primary" href="#notify">Get notified at launch</a>
+        <!-- When the listing is approved, replace href with LISTING_URL and text with "Add to Chrome - free" -->
+        <a class="btn-quiet" href="https://github.com/Bharath-code/deepwork-tab">Install from GitHub source</a>
+      </div>
+
+      <ul class="trust-strip" aria-label="Core guarantees">
+        <li>Free core habit forever</li>
+        <li>No account required</li>
+        <li>100% local &amp; open source</li>
+      </ul>
+      <p class="cta-note">
+        One email when it lands on the Chrome Web Store, or <a href="#screens">inspect all five extension screens</a> below.
+      </p>
+    </div>
+
+    <!-- Interactive Daylight Studio Intercept Preview -->
+    <figure class="hero-demo" aria-labelledby="shot-cap">
+      <div class="browser" id="demo" role="img" aria-label="A Chrome window with 41 open tabs showing the DeepWork Tab intercept card with options to shelve the page, close another tab, or start a 30-minute Research Burst.">
+        <div class="chrome-bar" aria-hidden="true">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="tabs" id="demo-tabs">
+            <b class="t-live"></b>
+            <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+            <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+            <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+            <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+          </span>
+        </div>
+
+        <div class="viewport" aria-hidden="true">
+          <div class="i-stage" id="demo-intercept">
+            <div class="i-header">
+              <div class="i-pill">
+                <span class="i-pill-dot" aria-hidden="true"></span>
+                <span class="num" id="demo-count-badge">41 / 7 tabs</span>
+              </div>
+              <span class="i-domain">docs.stripe.com</span>
+            </div>
+
+            <p class="i-head">You are at your limit.</p>
+            <p class="i-count"><span class="num" id="demo-count">41</span> open, cap <span class="num" id="demo-cap">7</span></p>
+
+            <div class="i-recall">
+              <span class="i-recall-label">Last time on this site you wrote</span>
+              <strong>"checking if the API supports cursor pagination"</strong>
+            </div>
+
+            <div class="i-field">
+              <span class="i-label" id="demo-label">What am I actually looking for?</span>
+              <span class="i-input" id="demo-input">one honest sentence</span>
+            </div>
+
+            <div class="i-actions">
+              <span class="i-btn i-btn-primary" id="demo-queue">Shelve this page</span>
+              <div class="i-actions-row">
+                <span class="i-btn" id="demo-close">Close a tab instead</span>
+                <span class="i-btn i-btn-burst" id="demo-burst">30m Research Burst</span>
+              </div>
+            </div>
+
+            <p class="i-foot">Nothing is lost. Shelved tabs live in your Today/Snoozed/Someday shelf and local Markdown vault.</p>
+          </div>
+
+          <div class="i-stage" id="demo-picker" hidden></div>
+          <div class="i-stage" id="demo-done" hidden></div>
+        </div>
+      </div>
+      <figcaption id="shot-cap">Live interactive preview of the intercept card. Try shelving, swapping, or bursting.</figcaption>
+    </figure>
+  </section>
+
+  <!-- The Problem: Warm Deep Pine Contrast Band -->
   <section class="bleed problem">
     <div class="bleed-inner rail-grid">
       <p class="rail">The problem</p>
-      <h2>Every tab felt reasonable at the time.</h2>
-      <p class="problem-lede">
-        Nobody opens forty on purpose. Each one was a good idea for a minute: a
-        thing to read, to check, to come back to. Now the tab bar is a to-do list
-        nobody meant to write, and every new tab makes the one thing you sat down
-        to do harder to see.
+      <div class="rail-body">
+        <h2>Every tab felt reasonable at the time.</h2>
+        <p class="problem-lede">
+          Nobody opens forty tabs on purpose. Each one was a reasonable idea for a minute: a doc to check,
+          a thread to read, an issue to revisit. By noon your tab bar is a to-do list you never meant to write,
+          and every extra tab makes the work you sat down to finish harder to see.
+        </p>
+
+        <figure class="ratio">
+          <div class="tab-field" id="tab-field" role="img" aria-label="Forty-one small tab shapes; only seven are highlighted in calm forest green.">
+            <b class="lit"></b><b class="lit"></b><b class="lit"></b><b class="lit"></b>
+            <b class="lit"></b><b class="lit"></b><b class="lit"></b>
+            <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+            <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+            <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+            <b></b><b></b><b></b><b></b>
+          </div>
+          <figcaption>
+            <span><span class="swatch" aria-hidden="true"></span>Seven tabs you can hold in working memory</span>
+            <span class="muted-cap"><span class="swatch swatch-heat" aria-hidden="true"></span>Thirty-four tabs charging silent cognitive rent</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Gallery: 5 Real Warm Daylight Studio Screenshots -->
+  <section class="band" id="screens">
+    <p class="rail">Inside Chrome</p>
+    <div class="rail-body">
+      <h2>Warm daylight calm, built for real workdays.</h2>
+      <p class="band-lede">
+        Every screen is captured directly from the extension in Chrome. Inspect the pause, the tab shelf,
+        the 60-second Breath Minute, your weekly ledger, and the onboarding cap dial.
       </p>
 
-      <figure class="ratio">
-        <div class="tab-field" id="tab-field" role="img" aria-label="Forty-one small tab shapes; only seven of them are highlighted.">
-          <b class="lit"></b><b class="lit"></b><b class="lit"></b><b class="lit"></b>
-          <b class="lit"></b><b class="lit"></b><b class="lit"></b>
-          <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
-          <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
-          <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
-          <b></b><b></b><b></b><b></b>
+      <div class="gallery" id="gallery">
+        <div class="gallery-tabs" role="tablist" aria-label="Extension screens">
+          <button type="button" class="g-tab" role="tab" id="tab-intercept" aria-selected="true" aria-controls="panel-intercept" tabindex="0">1. Intercept</button>
+          <button type="button" class="g-tab" role="tab" id="tab-shelf" aria-selected="false" aria-controls="panel-shelf" tabindex="-1">2. Tab Shelf</button>
+          <button type="button" class="g-tab" role="tab" id="tab-gate" aria-selected="false" aria-controls="panel-gate" tabindex="-1">3. Breath Minute</button>
+          <button type="button" class="g-tab" role="tab" id="tab-week" aria-selected="false" aria-controls="panel-week" tabindex="-1">4. Weekly Ledger</button>
+          <button type="button" class="g-tab" role="tab" id="tab-cap" aria-selected="false" aria-controls="panel-cap" tabindex="-1">5. Cap Dial</button>
         </div>
-        <figcaption>
-          <span><span class="swatch" aria-hidden="true"></span>Seven you can hold in your head</span>
-          <span class="muted-cap"><span class="swatch swatch-heat" aria-hidden="true"></span>Thirty-four you are paying rent on</span>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
 
-  <!-- ── How it works + the thing itself ──────────────────── -->
-  <section class="band try">
-    <p class="rail">How it works</p>
-    <h2>Pick a number. It holds the line.</h2>
-    <div class="try-grid">
-      <ol class="steps">
-        <li>
-          <h3>Pick a number.</h3>
-          <p>Seven is the default, and most people are surprised how much room that is. Opening Chrome with forty? Ease in: start at fifteen and drop one a day until you land. Tightening is always instant.</p>
-        </li>
-        <li>
-          <h3>Reach for tab eight, and a calm screen steps in.</h3>
-          <p>Not a block. Not a lecture. One question: <em>what am I actually looking for?</em> Answer in a sentence if you like. Tap how you feel if you like: bored, stuck, anxious, tired, curious. It stays on your machine.</p>
-        </li>
-        <li>
-          <h3>Shelve it, or close something.</h3>
-          <p>Press Q and the page files away to the toolbar, your sentence attached. Not sure yet? <em>Ask me in 10 minutes</em> shelves it and brings it back once, quietly. Nothing is ever lost. That is the whole reason the shelf exists.</p>
-        </li>
-      </ol>
-
-      <!-- A faithful recreation of the real intercept screen. Ships static;
-           the demo script upgrades it in place into something you can use. -->
-      <figure class="shot" aria-labelledby="shot-cap">
-        <div class="browser" id="demo" role="img" aria-label="A Chrome window crowded with 41 tiny tabs. Over it, the DeepWork Tab intercept screen reads: You're at your limit. 41 tabs open, cap is 7. It asks what am I actually looking for, and offers to shelve the page or close a tab instead.">
-          <div class="chrome-bar" aria-hidden="true">
-            <span class="dots"><i></i><i></i><i></i></span>
-            <span class="tabs" id="demo-tabs">
-              <b class="t-live"></b>
-              <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
-              <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
-              <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
-              <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
-            </span>
-          </div>
-
-          <div class="viewport" aria-hidden="true">
-            <div class="i-stage" id="demo-intercept">
-              <p class="i-head">You're at your limit.</p>
-              <p class="i-count"><span class="num" id="demo-count">41</span> open, cap 7</p>
-              <p class="i-recall">Last time you wrote: <strong>“checking if the API supports pagination”</strong></p>
-              <div class="i-field">
-                <span class="i-label" id="demo-label">What am I actually looking for?</span>
-                <span class="i-input" id="demo-input">one honest sentence</span>
-              </div>
-              <div class="i-actions">
-                <span class="i-btn i-btn-primary" id="demo-queue">Shelve this page</span>
-                <span class="i-btn" id="demo-close">Close a tab instead</span>
-              </div>
-              <p class="i-foot">Either way the address is saved. Your shelf lives in the toolbar popup.</p>
+        <div class="shot-stage">
+          <div class="g-panel" role="tabpanel" id="panel-intercept" aria-labelledby="tab-intercept">
+            <img class="studio-shot" src="images/1-intercept.png" width="1280" height="800" alt="DeepWork Tab full-page intercept screen in Warm Daylight Studio showing tab count, reason recall, intent box, and Research Burst button">
+            <div class="shot-meta">
+              <h3>The calm pause at your limit</h3>
+              <p>Shows your real tab count, recalls the last reason you typed on that domain, and lets you shelve, close a peer tab, or open a 30-minute Research Burst.</p>
             </div>
+          </div>
 
-            <!-- Populated and revealed by the script; never shown without it. -->
-            <div class="i-stage" id="demo-picker" hidden></div>
-            <div class="i-stage" id="demo-done" hidden></div>
+          <div class="g-panel" role="tabpanel" id="panel-shelf" aria-labelledby="tab-shelf" hidden>
+            <img class="studio-shot" src="images/2-shelf.png" width="1280" height="800" loading="lazy" alt="DeepWork Tab toolbar popup showing Today, Snoozed, and Someday GTD buckets, favicons, project snapshots, and one-click restore">
+            <div class="shot-meta">
+              <h3>Today, Snoozed, and Someday shelf</h3>
+              <p>Keep shelved tabs organized without drowning in bookmarks. Reopen any link in one click, snapshot a whole window, or mirror your shelf to a local Obsidian Markdown file.</p>
+            </div>
+          </div>
+
+          <div class="g-panel" role="tabpanel" id="panel-gate" aria-labelledby="tab-gate" hidden>
+            <img class="studio-shot" src="images/3-gate.png" width="1280" height="800" loading="lazy" alt="DeepWork Tab 60-second Breath Minute delay gate displaying the user's own typed reason and breathing ring">
+            <div class="shot-meta">
+              <h3>Six slow breaths before loosening</h3>
+              <p>Raising the cap or turning it off plays back your own words for 60 seconds. Long enough for an impulse to cool off, short enough that you stay in control.</p>
+            </div>
+          </div>
+
+          <div class="g-panel" role="tabpanel" id="panel-week" aria-labelledby="tab-week" hidden>
+            <img class="studio-shot" src="images/4-week.png" width="1280" height="800" loading="lazy" alt="DeepWork Tab weekly receipt showing held moments, reclaimed focus hours, peak distraction window, and private shareable card">
+            <div class="shot-meta">
+              <h3>Reclaimed focus hours, computed locally</h3>
+              <p>See how many impulses held, estimated focus hours protected, and your 2-hour peak distraction window. Export a clean share card with zero domains or URLs.</p>
+            </div>
+          </div>
+
+          <div class="g-panel" role="tabpanel" id="panel-cap" aria-labelledby="tab-cap" hidden>
+            <img class="studio-shot" src="images/5-cap.png" width="1280" height="800" loading="lazy" alt="DeepWork Tab onboarding cap dial allowing the user to pick a custom tab limit">
+            <div class="shot-meta">
+              <h3>Seven is a guess. Pick your own.</h3>
+              <p>Start at 7, pick 12, or ease in from 15 by dropping one tab a day. Tightening takes effect immediately.</p>
+            </div>
           </div>
         </div>
-        <figcaption id="shot-cap">The real intercept screen, rebuilt. Try it.</figcaption>
-      </figure>
+      </div>
     </div>
   </section>
 
-  <!-- ── The differentiator ───────────────────────────────── -->
-  <section class="band">
-    <p class="rail">Why it holds</p>
-    <h2>Willpower is a bad interface. Friction is a good one.</h2>
-    <p class="band-lede">
-      Every tool with a settings page loses to the version of you that opens the
-      settings page. So the settings here are deliberately lopsided:
-    </p>
+  <!-- How It Works + Asymmetric Friction & Burst Valve -->
+  <section class="band" id="how-it-works">
+    <p class="rail">How it holds</p>
+    <div class="rail-body">
+      <h2>Willpower is a fragile interface. Asymmetric friction holds.</h2>
+      <p class="band-lede">
+        Every focus tool with a normal settings page loses to the version of you that opens settings mid-spiral.
+        DeepWork Tab makes tightening instant, loosening deliberate, and real research bursts stress-free.
+      </p>
 
-    <div class="split">
-      <div class="card card-ok watch">
-        <svg class="dial" viewBox="0 0 280 96" aria-hidden="true">
-          <line class="dial-track" x1="20" y1="58" x2="260" y2="58"/>
-          <g class="dial-ticks">
-            <line x1="20" y1="52" x2="20" y2="64"/><line x1="40" y1="54" x2="40" y2="62"/><line x1="60" y1="54" x2="60" y2="62"/><line x1="80" y1="54" x2="80" y2="62"/><line x1="100" y1="52" x2="100" y2="64"/><line x1="120" y1="54" x2="120" y2="62"/><line x1="140" y1="52" x2="140" y2="64"/><line x1="160" y1="54" x2="160" y2="62"/><line x1="180" y1="54" x2="180" y2="62"/><line x1="200" y1="54" x2="200" y2="62"/><line x1="220" y1="52" x2="220" y2="64"/><line x1="240" y1="54" x2="240" y2="62"/><line x1="260" y1="52" x2="260" y2="64"/>
-          </g>
-          <g class="dial-knob ok-knob"><circle cx="0" cy="58" r="11"/></g>
-          <text class="dial-read r-from" x="140" y="28">9</text>
-          <text class="dial-read r-to" x="100" y="28">7</text>
-          <path class="dial-check" pathLength="1" d="M122 22 l6 6 l12 -13"/>
-        </svg>
-        <p class="card-label">Tightening the cap</p>
-        <p class="card-big">Instant</p>
-        <p>Nine to seven takes effect the moment you let go of the slider. A good decision shouldn't have to wait.</p>
+      <div class="split">
+        <article class="card card-ok watch">
+          <svg class="dial" viewBox="0 0 280 96" aria-hidden="true">
+            <line class="dial-track" x1="20" y1="58" x2="260" y2="58"/>
+            <g class="dial-ticks">
+              <line x1="20" y1="52" x2="20" y2="64"/><line x1="40" y1="54" x2="40" y2="62"/><line x1="60" y1="54" x2="60" y2="62"/><line x1="80" y1="54" x2="80" y2="62"/><line x1="100" y1="52" x2="100" y2="64"/><line x1="120" y1="54" x2="120" y2="62"/><line x1="140" y1="52" x2="140" y2="64"/><line x1="160" y1="54" x2="160" y2="62"/><line x1="180" y1="54" x2="180" y2="62"/><line x1="200" y1="54" x2="200" y2="62"/><line x1="220" y1="52" x2="220" y2="64"/><line x1="240" y1="54" x2="240" y2="62"/><line x1="260" y1="52" x2="260" y2="64"/>
+            </g>
+            <g class="dial-knob ok-knob"><circle cx="0" cy="58" r="11"/></g>
+            <text class="dial-read r-from" x="140" y="28">9</text>
+            <text class="dial-read r-to" x="100" y="28">7</text>
+            <path class="dial-check" pathLength="1" d="M122 22 l6 6 l12 -13"/>
+          </svg>
+          <p class="card-label">Tightening the cap</p>
+          <p class="card-big">Instant</p>
+          <p>Lowering from nine to seven applies the moment you save. Good decisions never wait behind a countdown.</p>
+        </article>
+
+        <article class="card card-hold watch">
+          <svg class="dial" viewBox="0 0 280 96" aria-hidden="true">
+            <line class="dial-track" x1="20" y1="58" x2="260" y2="58"/>
+            <g class="dial-ticks">
+              <line x1="20" y1="52" x2="20" y2="64"/><line x1="40" y1="54" x2="40" y2="62"/><line x1="60" y1="54" x2="60" y2="62"/><line x1="80" y1="54" x2="80" y2="62"/><line x1="100" y1="52" x2="100" y2="64"/><line x1="120" y1="54" x2="120" y2="62"/><line x1="140" y1="52" x2="140" y2="64"/><line x1="160" y1="54" x2="160" y2="62"/><line x1="180" y1="54" x2="180" y2="62"/><line x1="200" y1="54" x2="200" y2="62"/><line x1="220" y1="52" x2="220" y2="64"/><line x1="240" y1="54" x2="240" y2="62"/><line x1="260" y1="52" x2="260" y2="64"/>
+            </g>
+            <circle class="dial-ghost" cx="140" cy="58" r="11"/>
+            <circle class="gate-ring-bg" cx="140" cy="58" r="19"/>
+            <circle class="gate-ring" cx="140" cy="58" r="19" pathLength="1" transform="rotate(-90 140 58)"/>
+            <g class="dial-knob hold-knob"><circle cx="0" cy="58" r="11"/></g>
+            <text class="dial-read" x="140" y="24">60s</text>
+          </svg>
+          <p class="card-label">Loosening the cap</p>
+          <p class="card-big">One slow minute</p>
+          <p>Raising your limit or pausing enforcement runs six slow breaths beside the sentence you wrote when you started.</p>
+        </article>
       </div>
-      <div class="card card-hold watch">
-        <svg class="dial" viewBox="0 0 280 96" aria-hidden="true">
-          <line class="dial-track" x1="20" y1="58" x2="260" y2="58"/>
-          <g class="dial-ticks">
-            <line x1="20" y1="52" x2="20" y2="64"/><line x1="40" y1="54" x2="40" y2="62"/><line x1="60" y1="54" x2="60" y2="62"/><line x1="80" y1="54" x2="80" y2="62"/><line x1="100" y1="52" x2="100" y2="64"/><line x1="120" y1="54" x2="120" y2="62"/><line x1="140" y1="52" x2="140" y2="64"/><line x1="160" y1="54" x2="160" y2="62"/><line x1="180" y1="54" x2="180" y2="62"/><line x1="200" y1="54" x2="200" y2="62"/><line x1="220" y1="52" x2="220" y2="64"/><line x1="240" y1="54" x2="240" y2="62"/><line x1="260" y1="52" x2="260" y2="64"/>
-          </g>
-          <circle class="dial-ghost" cx="140" cy="58" r="11"/>
-          <circle class="gate-ring-bg" cx="140" cy="58" r="19"/>
-          <circle class="gate-ring" cx="140" cy="58" r="19" pathLength="1" transform="rotate(-90 140 58)"/>
-          <g class="dial-knob hold-knob"><circle cx="0" cy="58" r="11"/></g>
-          <text class="dial-read" x="140" y="24">60s</text>
-        </svg>
-        <p class="card-label">Loosening the cap</p>
-        <p class="card-big">One slow minute</p>
-        <p>Raising it, or switching it off, means six slow breaths around the sentence you wrote yourself. Long enough for the itch to pass. Short enough that it is never a prison.</p>
+
+      <div class="burst-banner">
+        <div class="burst-badge">Escape valve</div>
+        <div class="burst-copy">
+          <h3>Need extra tabs for a debugging sprint? Take a 30-minute Research Burst.</h3>
+          <p>
+            Strict blockers fail the first time an urgent outage demands 12 docs at once, so people uninstall them in frustration.
+            Research Burst lifts your cap to 15 tabs for 30 minutes (with a 2-hour cooldown) and snaps cleanly back to your limit when the timer ends.
+          </p>
+        </div>
       </div>
     </div>
-
-    <p class="aside">
-      You <em>will</em> raise the cap sometimes. That's fine — it's your browser. The
-      gate isn't there to stop you. It's there to make sure the decision is yours
-      and not the itch's.
-    </p>
   </section>
 
-  <!-- ── Reason recall ────────────────────────────────────── -->
+  <!-- Reason Recall Quote -->
   <section class="band band-quote">
     <p class="rail">Your words</p>
-    <h2>The most persuasive voice on that screen is yours.</h2>
-    <blockquote class="watch">
-      <p>“checking if the API supports pagination”</p>
-      <svg class="scribble" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
-        <path pathLength="1" d="M4 15 C 70 6, 140 20, 210 11 S 330 5, 396 13"/>
-      </svg>
-    </blockquote>
-    <p class="quote-caption">
-      What you typed the last time you opened this domain, handed back to you the
-      next time you reach for it. We don't editorialise and we don't score you.
-      We show you what you said you were doing.
-    </p>
+    <div class="rail-body">
+      <h2>The most persuasive voice on that screen is yours.</h2>
+      <blockquote class="watch">
+        <p>"checking if the API supports cursor pagination"</p>
+        <svg class="scribble" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
+          <path pathLength="1" d="M4 15 C 70 6, 140 20, 210 11 S 330 5, 396 13"/>
+        </svg>
+      </blockquote>
+      <p class="quote-caption">
+        What you typed the last time you opened a domain is handed back to you the next time you reach for it.
+        No lectures, no AI grading, no red alerts. Just your own stated reason.
+      </p>
+    </div>
   </section>
 
-  <!-- ── Rituals ──────────────────────────────────────────── -->
+  <!-- Habit System & Stored Value (Editorial Ledger, not 3-card spam) -->
   <section class="band">
-    <p class="rail">Your day</p>
-    <h2>One thing in the morning. Shutdown at night.</h2>
-    <p class="band-lede">
-      Both are optional, both happen only inside your work hours, and both skip
-      with one key. Neither is a streak you can fail.
-    </p>
-    <div class="split">
-      <div class="card">
-        <p class="card-label">Morning</p>
-        <p class="card-big">The One Thing</p>
-        <p>The first time you open Chrome in work hours, one question: what is the one thing today? It rides along on every intercept: <em>does this help with finishing the migration script?</em> Until it's done, the shelf stays folded away.</p>
-      </div>
-      <div class="card">
-        <p class="card-label">Evening</p>
-        <p class="card-big">Shutdown</p>
-        <p>When your work hours end: <em>Workday complete.</em> Every open tab files into a dated group on the shelf, you mark the One Thing done or carry it to tomorrow, and the day closes with a line you can believe, like 3 intercepts held, 1 thing finished.</p>
+    <p class="rail">Built to stay</p>
+    <div class="rail-body">
+      <h2>A calm system built to stay installed.</h2>
+      <p class="band-lede">
+        The best retention is not locking the door. It is turning your browser into a workspace that remembers
+        your context, exports cleanly to your notes, and never shames you for one messy afternoon.
+      </p>
+
+      <dl class="ledger-list">
+        <div class="ledger-row">
+          <dt>Local Markdown Vault</dt>
+          <dd>Connect any local <code>.md</code> file on your computer. Every shelved tab, note, and project snapshot mirrors cleanly into Obsidian, Logseq, or Notion with zero cloud sync.</dd>
+        </div>
+        <div class="ledger-row">
+          <dt>Organized Tab Shelf</dt>
+          <dd>Sort shelved links into Today, Snoozed, and Someday. Save an entire open window as one named Project Snapshot whenever you switch tasks.</dd>
+        </div>
+        <div class="ledger-row">
+          <dt>Morning &amp; Evening Rituals</dt>
+          <dd>Opt-in One Thing at the start of work hours rides along on each intercept. Evening Shutdown files stray tabs into a dated group and closes the workday cleanly.</dd>
+        </div>
+        <div class="ledger-row">
+          <dt>Never-Miss-Twice Streak</dt>
+          <dd>Loosening once keeps your streak alive; two consecutive loosened days reset it. Shows quiet progress from Building to Automatic with zero badges or nagging.</dd>
+        </div>
+        <div class="ledger-row">
+          <dt>Accountability Pact</dt>
+          <dd>Optional Slack or Discord webhook notifies a partner or private channel if you loosen your cap during work hours. Zero URLs or tab titles are ever sent.</dd>
+        </div>
+      </dl>
+
+      <div class="compare-strip" aria-label="How DeepWork Tab compares">
+        <div class="compare-item">
+          <h3>Website blockers</h3>
+          <p>Tools like Freedom block whole domains on a schedule. Research at 3pm and doomscrolling at 3am look the same to a blocklist.</p>
+        </div>
+        <div class="compare-item">
+          <h3>Tab managers</h3>
+          <p>Tools like OneTab collapse 80 tabs into a graveyard list after the damage is already done, without stopping the spiral.</p>
+        </div>
+        <div class="compare-item compare-item-accent">
+          <h3>DeepWork Tab</h3>
+          <p>Stops tab overload at the exact moment you reach past your limit, while keeping every shelved page one click away in Chrome or Markdown.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ── Habit ────────────────────────────────────────────── -->
-  <section class="band">
-    <p class="rail">The long middle</p>
-    <h2>A habit breaks on the second miss, not the first.</h2>
-    <p class="band-lede">
-      Loosen the cap for one day and your run stays intact. Two in a row ends it.
-      There are no badges and no points. The streak line only says where you are:
-      Building, Settling, then Becoming automatic.
-    </p>
-    <ul class="perms">
-      <li><code>Why 66</code><span>A 2010 study found a median of 66 days for a new habit to feel automatic, across a range of 18 to 254. So we don't pretend your number is 66, and a bad week never resets you to zero.</span></li>
-      <li><code>Fridays</code><span>Shutdown turns into a short triage. Each shelved page, keep or let go, one key each. The shelf stays small because you keep it small.</span></li>
-      <li><code>The ledger</code><span>Quiet numbers in the popup: intercepts held, pages shelved, and which feeling you reached with most. No chart to perform for.</span></li>
-      <li><code>Your week</code><span>If you want to share it, one image: a number and the mark. Never a site name, never your words.</span></li>
-    </ul>
-  </section>
-
-  <!-- ── Price ────────────────────────────────────────────────
-       Pro ships as of 0.2.0. Every bullet below describes code that
-       exists; nothing here is a promise. Fulfilment is a mailed licence
-       key, so the button is a mailto until a payment link replaces it. -->
+  <!-- Pricing: Free Forever + Personal Pro Ownership + Team Pilot -->
   <section class="band" id="pricing">
-    <p class="rail">Price</p>
-    <h2>The habit is free. Always.</h2>
-    <p class="band-lede">The cap, the intercept, the Breath Minute, the shelf, both rituals, the streak: everything that makes the habit stick stays free forever. Pro is for the spiral you haven't broken yet.</p>
+    <p class="rail">Pricing</p>
+    <div class="rail-body">
+      <h2>The habit is free forever. Own Pro once.</h2>
+      <p class="band-lede">
+        Everything required to cap tabs, take research bursts, shelve links, and export Markdown stays free permanently.
+        Personal Pro is a one-time purchase with offline license verification and zero subscription fatigue.
+      </p>
 
-    <div class="tiers">
-      <div class="tier">
-        <h3>Free</h3>
-        <p class="tier-price"><span class="tier-num">$0</span></p>
-        <p class="tier-out">Put a number on your tabs.</p>
-        <ul>
-          <li>Tab cap and the intercept</li>
-          <li>The Breath Minute, in your own words</li>
-          <li>Shelf with notes, Ask me in 10, Markdown export</li>
-          <li>One Thing and Shutdown</li>
-          <li>Never-miss-twice streak and the weekly ledger</li>
-        </ul>
-        <a class="btn-quiet" href="https://github.com/Bharath-code/deepwork-tab">Install free from source</a>
+      <div class="tiers">
+        <article class="tier">
+          <p class="tier-flag tier-flag-muted">Free forever</p>
+          <h3>Core Habit</h3>
+          <p class="tier-price"><span class="tier-num num">$0</span></p>
+          <p class="tier-out">Put a calm number on your open tabs.</p>
+          <ul>
+            <li>Hard tab cap enforced across all Chrome windows</li>
+            <li>Full-page intercept with reason recall and feeling tags</li>
+            <li>30-minute Research Burst valve (lifts cap up to 15 tabs)</li>
+            <li>60-second Breath Minute delay gate</li>
+            <li>Today, Snoozed, and Someday shelf plus Project Snapshots</li>
+            <li>Zero-server local Markdown vault mirror for Obsidian</li>
+            <li>Morning One Thing, Evening Shutdown, and weekly ledger</li>
+          </ul>
+          <a class="btn-quiet" href="https://github.com/Bharath-code/deepwork-tab">Install from GitHub source</a>
+        </article>
+
+        <article class="tier tier-pro">
+          <p class="tier-flag">Pay once, own forever</p>
+          <h3>Personal Pro</h3>
+          <p class="tier-price">
+            <span class="tier-num num">$39</span>
+            <span class="tier-per">launch once (standard $49)</span>
+          </p>
+          <p class="tier-out">Break algorithmic spirals and protect deep sprints.</p>
+          <ul>
+            <li>Ultra Focus sessions that lock your cap for 5 to 240 minutes</li>
+            <li>Hide algorithmic feeds on YouTube, X, Reddit, and LinkedIn (search and direct links still work)</li>
+            <li>Gradual pause ramp that slows impulsive return visits to the same domain</li>
+            <li>Slack Focus Auto-Shield sets deep-work status and DND during Ultra Focus</li>
+            <li>Full weekly ledger with reclaimed focus hours and shareable studio card</li>
+            <li>Offline license key verified on your own computer, no account needed</li>
+          </ul>
+          <!-- Replace href with your live Dodo Payments checkout link and text with "Own Personal Pro - $39 once" when live -->
+          <a class="btn-primary" href="#notify" data-dodo="lifetime">Reserve $39 launch price</a>
+          <p class="tier-note">
+            Checkout opens via Dodo Payments at Chrome Web Store launch. Includes all v1 updates forever,
+            offline license verification, and a 14-day no-questions refund.
+          </p>
+        </article>
       </div>
 
-      <div class="tier tier-pro">
-        <p class="tier-flag">Pay once, own forever</p>
-        <h3>Personal Pro</h3>
-        <p class="tier-price"><span class="tier-num">$39</span><span class="tier-per"> launch once (standard $49)</span></p>
-        <p class="tier-out">Break the feed spiral and keep your shelf forever.</p>
-        <ul>
-          <li>Ultra focus sessions - a hard cap you cannot excuse your way past</li>
-          <li>Multi-site De-Pandora - strip home feeds on YouTube, X, Reddit, and LinkedIn</li>
-          <li>Snooze the shelf and run local Obsidian Markdown vault backups</li>
-          <li>The full weekly ledger with reclaimed focus hours and peak pull insights</li>
-          <li>Stuck ramp delays on sites you keep opening impulsively</li>
-        </ul>
-        <!-- Replace href with your live Dodo Payments checkout link once your product is created -->
-        <a class="btn-primary" href="#notify" data-dodo="lifetime">Own Personal Pro - $39 once</a>
-        <p class="tier-alt">Need DeepWork for an engineering or remote team? <a href="#notify" data-dodo="team">Join the $49/mo Team Quiet Hours pilot</a> with Chrome Enterprise policy deployment.</p>
-        <p class="tier-note">Processed by Dodo Payments. Your offline ECDSA license key arrives automatically by email within seconds after checkout and verifies locally with zero tracking. If you ever stop using Pro, nothing is deleted or locked.</p>
-      </div>
+      <article class="team-banner">
+        <div class="team-copy">
+          <p class="tier-flag">For engineering and remote teams</p>
+          <h3>Team Quiet Hours - <span class="num">$49/mo</span> pilot</h3>
+          <p>
+            Deploy consistent focus hours across managed Chrome browsers using native Chrome Enterprise policy
+            (<code>storage.managed</code>). Optional team focus summaries are aggregated only across five or more
+            teammates, with zero employee browsing history or URLs collected.
+          </p>
+        </div>
+        <a class="btn-quiet team-cta" href="#notify" data-dodo="team">Join the team pilot</a>
+      </article>
     </div>
   </section>
 
-  <!-- ── Objections ───────────────────────────────────────── -->
-  <section class="band">
+  <!-- Honest Answers (FAQ) -->
+  <section class="band" id="faq">
     <p class="rail">Honest answers</p>
-    <h2>The questions people actually ask.</h2>
-    <div class="faq">
-      <details>
-        <summary>What if I actually need that tab?</summary>
-        <p>Shelve it. One key, and the title, the address and your sentence are saved to the popup. Reopen it whenever, or copy the whole shelf as Markdown links for your notes. The cap limits what's <em>open</em>, never what you can get back to.</p>
-      </details>
-      <details>
-        <summary>Is this a website blocker?</summary>
-        <p>No. There is no blocklist and no notion of a "bad" site. Research at 3pm and doomscrolling at 3am look identical to a blocklist; the difference is how many things you already had open. That's the thing this measures.</p>
-      </details>
-      <details>
-        <summary>Does it watch my browsing?</summary>
-        <p>No. Tab titles, URLs and everything you type stay in Chrome's local storage on your machine and are never transmitted. The extension asks at setup whether it may send one daily ping containing a random install ID and today's date, so we know whether anyone still uses this. Say no and it makes no network request at all. That's the entire data footprint, and the code is public.</p>
-      </details>
-      <details>
-        <summary>What if seven is too few for how I work?</summary>
-        <p>Then set it to twelve. The number isn't the point — having <em>a</em> number is. The default is a starting guess, not a judgement.</p>
-      </details>
-      <details>
-        <summary>Why make me wait a minute to raise the cap?</summary>
-        <p>Because the moment you raise it is the moment you're most likely to be negotiating with yourself. A minute is long enough to notice that, and short enough that the choice is still yours. You can always do it.</p>
-      </details>
-      <details>
-        <summary>What stays free forever?</summary>
-        <p>The cap, the intercept, the Breath Minute, the shelf, Markdown export, One Thing, Shutdown, the streak and the weekly ledger. Everything that builds the habit. Paying for the habit itself would mean the free version had to be worse at the only thing this product is for, and that's not a trade worth making.</p>
-      </details>
-      <details>
-        <summary>Why no monthly plan?</summary>
-        <p>Because the thing being sold takes months to work. A monthly plan invites you to judge it in week one, which is exactly when a habit feels like friction and nothing else. Annual matches the arc — and it's one renewal a year to think about instead of twelve.</p>
-      </details>
-      <details>
-        <summary>What if Pro isn't worth it?</summary>
-        <p>Fourteen days, no questions, no form. Reply to the receipt and you get your money back. Keep the licence key if you like; it stops mattering the moment the refund clears, and chasing you for it would cost more than the $29.</p>
-      </details>
-      <details>
-        <summary>Will it nag me?</summary>
-        <p>No. No notifications, no badges, no points, no leaderboards, no re-engagement emails, no streak that scolds you. The only prompts are the two daily rituals, and they are opt-in: once a day, inside your work hours, one key to skip. An anti-distraction tool that fights for your attention is a contradiction, and those mechanics are on a permanent do-not-build list.</p>
-      </details>
-      <details>
-        <summary>Does it work outside Chrome?</summary>
-        <p>It is built and supported for Chrome on desktop. Edge, Brave and Arc accept Chrome extensions and should run it, but we only promise Chrome. There is no mobile version and no sync, on purpose: each is a different product.</p>
-      </details>
+    <div class="rail-body">
+      <h2>Questions people ask.</h2>
+      <div class="faq">
+        <details>
+          <summary>What if I need more tabs during a debugging sprint?</summary>
+          <p>Trigger a 30-minute Research Burst straight from the intercept screen. It lifts your cap up to 15 tabs for 30 minutes so you never feel forced to uninstall the extension during urgent work. When 30 minutes pass, your limit snaps back automatically.</p>
+        </details>
+        <details>
+          <summary>What if I need the tab I was about to open?</summary>
+          <p>Press Q to shelve it. The page title, address, and your sentence save immediately into your Today, Snoozed, or Someday shelf, and mirror to your local Markdown vault if connected. The cap limits what stays open in your bar, never what you can return to.</p>
+        </details>
+        <details>
+          <summary>Is this a website blocker?</summary>
+          <p>No. There is no blocklist and no concept of a "bad" site. Research at 3pm and doomscrolling at 3am look identical to a blocklist. The difference is how many tabs you already have open, and that is what DeepWork Tab measures.</p>
+        </details>
+        <details>
+          <summary>Does it watch or transmit my browsing?</summary>
+          <p>No. Tab titles, URLs, notes, snapshots, and insights remain strictly in Chrome's local storage on your device. Setup asks once whether it may send one anonymous daily ping containing a random install ID and today's date so we can measure retention. Say no and it makes zero network requests, unless you opt into Slack Focus Auto-Shield or an Accountability Pact webhook in settings.</p>
+        </details>
+        <details>
+          <summary>Why sell Personal Pro as a one-time payment instead of a subscription?</summary>
+          <p>Solo tools that run locally on your own machine should not charge perpetual rent. Pay $39 once during launch ($49 standard), verify your cryptographic key offline, and own it without recurring bills. Subscriptions are reserved for B2B Team Quiet Hours pilots.</p>
+        </details>
+        <details>
+          <summary>What if Personal Pro is not worth it for me?</summary>
+          <p>You have 14 days, no questions and no forms. Reply to your Dodo Payments receipt email and we refund your purchase in full.</p>
+        </details>
+        <details>
+          <summary>Will it nag me with notifications or gamified streaks?</summary>
+          <p>No. Zero desktop nags, zero points, zero leaderboards, zero re-engagement emails, and zero streak shaming. Morning One Thing and Evening Shutdown are strictly opt-in inside work hours and dismiss with one key.</p>
+        </details>
+        <details>
+          <summary>Which browsers are supported?</summary>
+          <p>Built and tested for desktop Chrome. Chromium browsers like Brave, Edge, and Arc accept Chrome extensions, though official support focuses on desktop Chrome.</p>
+        </details>
+      </div>
     </div>
   </section>
 
-  <!-- ── Trust ────────────────────────────────────────────── -->
-  <section class="band">
+  <!-- Permissions Ledger -->
+  <section class="band" id="permissions">
     <p class="rail">Permissions</p>
-    <h2>Six permissions, and why each one exists.</h2>
-    <ul class="perms">
-      <li><code>tabs</code><span>Count open tabs against your cap; close and reopen shelved ones. The URL and title come from Chrome locally, not from reading page content.</span></li>
-      <li><code>storage</code><span>Save your cap, GTD shelf, project snapshots, notes, feelings, and reasons locally on your device.</span></li>
-      <li><code>alarms</code><span>Time the once-daily anonymous ping, morning and evening rituals, 30-minute Research Burst expiry, and snooze reminders.</span></li>
-      <li><code>favicon</code><span>Render real site icons inside the intercept screen and shelf using Chrome's local favicon cache.</span></li>
-      <li><code>scripting</code><span>Enable optional Pro feed filters on YouTube, X, Reddit, or LinkedIn only after you grant explicit per-site permission.</span></li>
-      <li><code>host</code><span>One origin: the anonymous heartbeat worker. Install ID and day only, when opted in.</span></li>
-    </ul>
-    <p class="perms-foot">
-      Uninstalling deletes everything stored locally. <a href="privacy.html">Full privacy policy</a>
-      · <a href="https://github.com/Bharath-code/deepwork-tab">Read the source</a>
-    </p>
+    <div class="rail-body">
+      <h2>Six permissions, and why each one exists.</h2>
+      <ul class="perms">
+        <li><code>tabs</code><span>Count open tabs against your cap, show page titles, save project snapshots, and reopen shelved tabs locally.</span></li>
+        <li><code>storage</code><span>Store your cap, GTD shelf, project snapshots, notes, feelings, and local insights on your own computer.</span></li>
+        <li><code>alarms</code><span>Time the opt-in daily heartbeat, rituals, 30-minute Research Burst expiry, and snooze wakeups.</span></li>
+        <li><code>favicon</code><span>Display locally cached site icons inside the intercept card and shelf with zero external icon requests.</span></li>
+        <li><code>scripting</code><span>Register optional Pro feed filters on YouTube, X, Reddit, or LinkedIn only after you grant explicit per-site permission.</span></li>
+        <li><code>host</code><span>Contact only the anonymous heartbeat endpoint when opted in. Slack status and webhook hosts are optional and never requested at install.</span></li>
+      </ul>
+      <p class="perms-foot">
+        Uninstalling removes all local storage immediately. <a href="privacy.html">Read the full privacy policy</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="https://github.com/Bharath-code/deepwork-tab">Inspect the source code</a>
+      </p>
+    </div>
   </section>
 
-  <!-- ── List ─────────────────────────────────────────────── -->
-  <!-- Until the Web Store listing is approved, most visitors can't install
-       anything — so this is the page's real conversion, not the CTA below.
-       Posts to the existing ping Worker; without JS the form navigates there
-       and gets a plain page back, which is fine. -->
+  <!-- Launch Email Capture -->
   <section class="band" id="notify">
-    <p class="rail">One email</p>
-    <h2>Not on the Web Store yet?</h2>
-    <p class="band-lede">Leave an address and you'll get one email the day it's live. After that, roughly one a month, or nothing at all if there's nothing worth saying.</p>
+    <p class="rail">Launch list</p>
+    <div class="rail-body">
+      <h2>Get one email when it lands on the Chrome Web Store.</h2>
+      <p class="band-lede">
+        Leave your email for a single note on launch day plus the $39 launch ownership link.
+        No drip sequences, no marketing blasts.
+      </p>
 
-    <form class="sub-form" method="post" action="https://deepwork-tab-ping.kumarbharath63.workers.dev/subscribe">
-      <label class="sr-only" for="sub-email">Email address</label>
-      <input id="sub-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" spellcheck="false">
-      <button class="btn-primary" type="submit">Email me when it ships</button>
-    </form>
+      <form class="sub-form" method="post" action="https://deepwork-tab-ping.kumarbharath63.workers.dev/subscribe">
+        <label class="sr-only" for="sub-email">Email address</label>
+        <input id="sub-email" type="email" name="email" required autocomplete="email" inputmode="email" enterkeyhint="send" placeholder="you@example.com" spellcheck="false">
+        <button class="btn-primary sub-submit" type="submit">
+          <span class="btn-label-stack">
+            <span class="label-idle">Email me when it ships</span>
+            <span class="label-busy" data-hidden="true" aria-hidden="true">Sending...</span>
+          </span>
+        </button>
+      </form>
 
-    <p class="sub-said" id="sub-said" role="status" aria-live="polite"></p>
-    <p class="sub-note">No sequences, no drip campaign, no sharing it with anyone. Unsubscribe by replying with the word. This is the only thing on the site that collects anything — the extension itself sends nothing unless you opt in to its one anonymous daily ping.</p>
+      <p class="sub-said" id="sub-said" role="status" aria-live="polite"></p>
+      <p class="sub-note">
+        Unsubscribe anytime by replying. This form is the only place on the site that collects an email address.
+      </p>
+    </div>
   </section>
 
-
-  <!-- ── Close ────────────────────────────────────────────── -->
+  <!-- Closing Studio Band -->
   <section class="bleed close">
     <div class="bleed-inner close-inner">
-      <h2>Your editor has a focus mode. Your browser doesn't.</h2>
+      <h2>Your editor has a focus mode. Your browser deserves one too.</h2>
       <div class="cta">
-        <a class="btn-primary" href="https://github.com/Bharath-code/deepwork-tab">Install free from source</a>
+        <a class="btn-primary" href="#notify">Get notified at launch</a>
+        <a class="btn-quiet" href="https://github.com/Bharath-code/deepwork-tab">Install from GitHub source</a>
       </div>
-      <p class="cta-note">Free forever. No sign-up. Not on the Chrome Web Store yet.</p>
+      <p class="cta-note">Free forever. No account. 100% local in Chrome.</p>
     </div>
   </section>
 
 </main>
 
 <footer>
-  <span>DeepWork Tab</span>
-  <span class="sep" aria-hidden="true">·</span>
-  <a href="privacy.html">Privacy</a>
-  <span class="sep" aria-hidden="true">·</span>
-  <a href="https://github.com/Bharath-code/deepwork-tab">Source</a>
+  <div class="footer-inner">
+    <span>DeepWork Tab</span>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="privacy.html">Privacy</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="vs-freedom.html">vs Freedom</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="too-many-tabs-open.html">Too many tabs</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="adhd-too-many-tabs.html">ADHD &amp; tabs</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="https://github.com/Bharath-code/deepwork-tab">Source</a>
+  </div>
 </footer>
 
 <script>
-/* One-shot reveals: each marked block settles once when first seen, then stays put. */
+/* One-shot scroll reveal for the tab field and dial illustrations. */
 (function () {
   var field = document.getElementById('tab-field');
   if (field) [].forEach.call(field.children, function (b, i) { b.style.setProperty('--i', i); });
   var nodes = document.querySelectorAll('.watch, #tab-field');
-  if (!('IntersectionObserver' in window)) { [].forEach.call(nodes, function (n) { n.classList.add('in-view'); }); return; }
+  if (!('IntersectionObserver' in window)) {
+    [].forEach.call(nodes, function (n) { n.classList.add('in-view'); });
+    return;
+  }
   var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } });
-  }, { threshold: 0.35 });
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in-view');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
   [].forEach.call(nodes, function (n) { io.observe(n); });
 })();
 </script>
+
 <script>
-/* Keeps the signup on the page instead of navigating to the Worker. The form
-   works without this — it just lands on a plain confirmation page instead. */
+/* Accessible roving-tabindex switcher for the 5-screen product gallery. */
+(function () {
+  var root = document.getElementById('gallery');
+  if (!root) return;
+  var tabs = [].slice.call(root.querySelectorAll('[role="tab"]'));
+  var panels = [].slice.call(root.querySelectorAll('[role="tabpanel"]'));
+
+  function activate(index, moveFocus) {
+    tabs.forEach(function (t, i) {
+      var on = i === index;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (panels[i]) panels[i].hidden = !on;
+    });
+    if (moveFocus) tabs[index].focus();
+  }
+
+  tabs.forEach(function (tab, idx) {
+    tab.addEventListener('click', function () { activate(idx, false); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); activate((idx + 1) % tabs.length, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); activate((idx - 1 + tabs.length) % tabs.length, true); }
+      else if (e.key === 'Home') { e.preventDefault(); activate(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); activate(tabs.length - 1, true); }
+    });
+  });
+})();
+</script>
+
+<script>
+/* Keeps the launch signup form inline with zero button-width shift. */
 (function () {
   var form = document.querySelector('.sub-form');
   var said = document.getElementById('sub-said');
@@ -411,43 +626,51 @@
     e.preventDefault();
     var input = form.querySelector('input[type="email"]');
     var button = form.querySelector('button');
+    var idle = form.querySelector('.label-idle');
+    var busy = form.querySelector('.label-busy');
     if (!input.value.trim()) return;
 
     button.disabled = true;
-    said.textContent = 'Sending…';
+    if (idle) idle.setAttribute('data-hidden', 'true');
+    if (busy) busy.setAttribute('data-hidden', 'false');
+    said.textContent = '';
 
     fetch(form.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: input.value })
+      body: JSON.stringify({ email: input.value.trim() })
     })
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         form.hidden = true;
-        said.textContent = 'You’re on the list. One email when it ships.';
+        said.textContent = 'You are on the list. Expect one email when it ships.';
       })
       .catch(function () {
         button.disabled = false;
-        said.textContent = 'That didn’t go through. Try again, or email kumarbharath63@gmail.com.';
+        if (idle) idle.setAttribute('data-hidden', 'false');
+        if (busy) busy.setAttribute('data-hidden', 'true');
+        said.textContent = 'Could not save that address right now. Please try again, or email kumarbharath63@gmail.com.';
       });
   });
 })();
 </script>
 
 <script>
-/* Upgrades the static intercept mockup into a working demo.
-   Everything above renders and reads correctly without this file; this only
-   adds behaviour to markup that is already there. Inline to keep the page at
-   two requests. */
+/* Progressive enhancement: upgrades the hero intercept preview into a working live demo
+   supporting Shelve (Q), Close a tab (C), and 30m Research Burst (B). */
 (function () {
   var demo = document.getElementById('demo');
   if (!demo || !demo.querySelector) return;
 
   var START = 41;
+  var BASE_CAP = 7;
   var count = START;
+  var cap = BASE_CAP;
 
   var tabs      = document.getElementById('demo-tabs');
   var countEl   = document.getElementById('demo-count');
+  var capEl     = document.getElementById('demo-cap');
+  var badgeEl   = document.getElementById('demo-count-badge');
   var intercept = document.getElementById('demo-intercept');
   var picker    = document.getElementById('demo-picker');
   var done      = document.getElementById('demo-done');
@@ -459,19 +682,18 @@
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  /* It is a real interface now, not a picture. */
   demo.removeAttribute('role');
   demo.removeAttribute('aria-label');
   viewport.removeAttribute('aria-hidden');
   demo.classList.add('is-live');
-  caption.textContent = 'Live. Type a sentence, then press Q.';
+  caption.textContent = 'Live demo. Type a reason and press Q to shelve, C to swap, or B for a 30m Research Burst.';
 
   var status = document.createElement('p');
   status.className = 'sr-only';
   status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
   demo.appendChild(status);
 
-  /* Swap the static field for a real one. */
   var labelSpan = document.getElementById('demo-label');
   var inputSpan = document.getElementById('demo-input');
 
@@ -490,7 +712,6 @@
   label.textContent = labelSpan.textContent;
   labelSpan.replaceWith(label);
 
-  /* Keyboard hints are added here, so they only ever appear when they work. */
   function toButton(el, key) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -506,10 +727,12 @@
 
   var queueBtn = toButton(document.getElementById('demo-queue'), 'Q');
   var closeBtn = toButton(document.getElementById('demo-close'), 'C');
+  var burstBtn = toButton(document.getElementById('demo-burst'), 'B');
 
-  function setCount(n) {
-    count = n;
-    countEl.textContent = n;
+  function syncCounts() {
+    countEl.textContent = count;
+    capEl.textContent = cap;
+    badgeEl.textContent = count + ' / ' + cap + ' tabs';
   }
 
   function dropTab() {
@@ -522,11 +745,10 @@
   }
 
   function show(stage) {
+    demo.classList.add('has-interacted');
     [intercept, picker, done].forEach(function (s) { s.hidden = (s !== stage); });
     if (stage !== intercept) {
       stage.setAttribute('tabindex', '-1');
-      /* preventScroll: the demo sits near the top of a long page and a
-         focus-driven scroll on every action would yank the reader around. */
       stage.focus({ preventScroll: true });
     }
   }
@@ -538,21 +760,24 @@
     return n;
   }
 
-  function resolve(headline, note, echo) {
+  function resolve(headline, note, echo, isBurst) {
     done.textContent = '';
+    if (isBurst) {
+      done.appendChild(el('p', 'd-burst-tag', 'Research Burst active - 30:00 remaining'));
+    }
     done.appendChild(el('p', 'd-head', headline));
 
     if (echo) {
       var e = el('p', 'd-echo');
-      e.appendChild(document.createTextNode('You said: '));
-      e.appendChild(el('strong', null, '“' + echo + '”'));
+      e.appendChild(document.createTextNode('You wrote: '));
+      e.appendChild(el('strong', null, '"' + echo + '"'));
       done.appendChild(e);
     }
 
     done.appendChild(el('p', 'd-note', note));
-    done.appendChild(el('p', 'i-count', count + ' open, cap 7'));
+    done.appendChild(el('p', 'i-count num', count + ' open, cap ' + cap));
 
-    var again = el('button', 'i-btn d-again', 'Run it again');
+    var again = el('button', 'i-btn d-again', 'Reset preview');
     again.type = 'button';
     again.addEventListener('click', reset);
     done.appendChild(again);
@@ -563,27 +788,42 @@
   function queue() {
     var said = input.value.trim();
     dropTab();
-    setCount(count - 1);
+    count = Math.max(1, count - 1);
+    syncCounts();
     resolve(
-      'Shelved.',
+      'Shelved to Today.',
       said
-        ? 'Next time you open this domain, that line comes back before you decide.'
-        : 'Nothing was lost. It is waiting in the toolbar popup.',
-      said
+        ? 'Your note is attached. Next time you open this domain, that sentence comes back first.'
+        : 'Saved safely in your GTD shelf and mirrored to your local Markdown vault.',
+      said,
+      false
     );
-    status.textContent = 'Shelved. ' + count + ' tabs open.' + (said ? ' You said: ' + said : '');
+    status.textContent = 'Shelved to Today. ' + count + ' tabs open.';
+  }
+
+  function startBurst() {
+    var said = input.value.trim() || 'Debugging webhook verification';
+    cap = 15;
+    syncCounts();
+    resolve(
+      'Cap lifted to ' + cap + ' for 30 minutes.',
+      'Finish your sprint without uninstalling. Your limit snaps cleanly back to ' + BASE_CAP + ' when the timer finishes.',
+      said,
+      true
+    );
+    status.textContent = '30-minute Research Burst started. Temporary cap is ' + cap + '.';
   }
 
   var CANDIDATES = [
-    ['Stack Overflow', 'why does useEffect run twice'],
-    ['YouTube', 'a talk you opened four days ago'],
-    ['Notion', 'Q3 planning — untouched since Tuesday']
+    ['stackoverflow.com', 'Why does useEffect run twice in StrictMode?'],
+    ['youtube.com', 'Conference talk opened four days ago'],
+    ['notion.so', 'Q4 planning notes - untouched since Tuesday']
   ];
 
   function openPicker() {
     picker.textContent = '';
-    picker.appendChild(el('p', 'd-head', 'Pick one to close.'));
-    picker.appendChild(el('p', 'd-note', 'Then you are through.'));
+    picker.appendChild(el('p', 'd-head', 'Pick one tab to close.'));
+    picker.appendChild(el('p', 'd-note', 'Close an idle tab and continue cleanly.'));
 
     var list = el('ul', 'd-list');
     CANDIDATES.forEach(function (row) {
@@ -594,8 +834,9 @@
       b.appendChild(el('span', 'd-tab-title', row[1]));
       b.addEventListener('click', function () {
         dropTab();
-        setCount(count - 1);
-        resolve('Closed.', 'The address is still saved. Reopen it from the popup whenever.', '');
+        count = Math.max(1, count - 1);
+        syncCounts();
+        resolve('Tab closed.', 'You made room intentionally. Closed tabs remain recoverable in Chrome history.', '', false);
         status.textContent = 'Closed one tab. ' + count + ' tabs open.';
       });
       li.appendChild(b);
@@ -603,7 +844,7 @@
     });
     picker.appendChild(list);
 
-    var back = el('button', 'i-btn d-again', 'Never mind');
+    var back = el('button', 'i-btn d-again', 'Back');
     back.type = 'button';
     back.addEventListener('click', function () { show(intercept); queueBtn.focus({ preventScroll: true }); });
     picker.appendChild(back);
@@ -612,19 +853,22 @@
   }
 
   function reset() {
-    setCount(START);
+    count = START;
+    cap = BASE_CAP;
+    syncCounts();
     tabs.innerHTML = tabsHTML;
     input.value = '';
     show(intercept);
     input.focus({ preventScroll: true });
-    status.textContent = 'Reset. 41 tabs open.';
+    status.textContent = 'Preview reset to 41 open tabs.';
   }
 
   queueBtn.addEventListener('click', queue);
   closeBtn.addEventListener('click', openPicker);
+  burstBtn.addEventListener('click', startBurst);
 
   demo.addEventListener('keydown', function (e) {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
 
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -632,7 +876,6 @@
       return;
     }
 
-    /* Never swallow a keystroke meant for the text field. */
     if (e.target === input) {
       if (e.key === 'Enter') { e.preventDefault(); queue(); }
       return;
@@ -642,6 +885,7 @@
     var k = e.key.toLowerCase();
     if (k === 'q') { e.preventDefault(); queue(); }
     if (k === 'c') { e.preventDefault(); openPicker(); }
+    if (k === 'b') { e.preventDefault(); startBurst(); }
   });
 })();
 </script>

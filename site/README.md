@@ -1,9 +1,6 @@
 # Landing page
 
-Static site, no build step. Two inline scripts on `index.html` — one upgrades
-the intercept mockup into a working demo, one keeps the signup form in place
-instead of navigating away. Both are enhancements: the page reads and the form
-works with JavaScript off. Three self-hosted fonts (`fonts/`: Geist, Geist Mono, Instrument Serif; OFL), nothing loaded from a third party. A third inline script reveals a few sections once as they scroll in; nothing loops.
+Static site, no build step. Inline scripts on `index.html` upgrade the hero intercept mockup into a working demo (Shelve, Close a tab, and 30-minute Research Burst), drive keyboard navigation on the 5-screen product gallery, and keep the launch signup form inline. All scripts are progressive enhancements: the page reads and the form works with JavaScript off. Three self-hosted fonts (`fonts/`: Geist, Geist Mono, Instrument Serif; OFL) and five product screenshots (`images/`), nothing loaded from a third party.
 Deployed as a Cloudflare Worker with static assets.
 
 ## Pages

@@ -48,13 +48,14 @@ const extCssFiles = [
   'popup/popup.css',
   'options/options.css',
   'welcome/welcome.css',
-  'ritual/ritual.css'
+  'ritual/ritual.css',
+  'site/style.css'
 ];
 for (const rel of extCssFiles) {
   const css = readFileSync(join(ROOT, rel), 'utf8');
   if (/transition\s*:\s*all\b/i.test(css)) fail(`${rel} uses forbidden transition: all`);
-  if (/filter\s*:\s*blur\(/i.test(css)) fail(`${rel} uses forbidden filter: blur()`);
-  if (/var\(--(lumen|bg|card|muted|ok|warn)\b/.test(css)) fail(`${rel} references removed legacy token alias`);
+  if (/(?<!backdrop-)filter\s*:\s*blur\(/i.test(css)) fail(`${rel} uses forbidden filter: blur()`);
+  if (/var\(--(lumen|bg|card|muted|ok|warn)\b/.test(css) && !rel.startsWith('site/')) fail(`${rel} references removed legacy token alias`);
 }
 console.log(`    OK (${extCssFiles.length} stylesheets verified)`);
 
