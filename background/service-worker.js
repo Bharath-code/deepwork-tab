@@ -121,7 +121,6 @@ async function notifyPact(change) {
   try {
     await fetch(check.url, {
       method: 'POST',
-      mode: 'no-cors',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });

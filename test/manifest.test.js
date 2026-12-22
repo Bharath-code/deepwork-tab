@@ -14,7 +14,10 @@ test('no install-time host access beyond the configured API worker', () => {
     '*://www.youtube.com/*',
     '*://x.com/*',
     '*://www.reddit.com/*',
-    '*://www.linkedin.com/*'
+    '*://www.linkedin.com/*',
+    'https://slack.com/*',
+    'https://hooks.slack.com/*',
+    'https://discord.com/*'
   ]) {
     assert.ok(manifest.optional_host_permissions.includes(origin), `missing optional host ${origin}`);
   }

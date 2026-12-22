@@ -1,8 +1,8 @@
 # Chrome Web Store listing copy
 
-Paste-ready. Field limits noted; character counts checked.
+Paste-ready for v1.0.0. Field limits noted; character counts checked.
 
-Ranking inputs you control here: **title keywords, short description, install count, rating.** The first two are this file. See `GTM.md` §4.
+Ranking inputs you control here: **title keywords, short description, install count, rating.**
 
 ---
 
@@ -11,28 +11,28 @@ Ranking inputs you control here: **title keywords, short description, install co
 ```
 DeepWork Tab — Tab Limit & Focus Mode
 ```
-*37 chars. Brand first, then the two phrases people actually search: "tab limit", "focus mode".*
+*37 chars. Brand first, then the two phrases people search: "tab limit" and "focus mode".*
 
-Alternate, if you want the search terms weighted harder:
+Alternate if you want more search terms weighted harder:
 ```
 DeepWork Tab — Tab Limit, Focus Mode & Tab Cap for Chrome
 ```
-*56 chars. Reads more keyword-stuffed. Prefer the short one unless installs stall.*
+*57 chars.*
 
 ---
 
 ## Short description ("summary") — 132 char limit
 
 ```
-Set a hard limit on open tabs. At the cap, a calm full-page pause — queue the tab, close one, or go back. Not a blocker.
+Set a hard limit on open tabs. At the cap, a calm pause lets you shelve the tab, close one, or start a 30-min research burst.
 ```
-*119 chars. Contains "limit on open tabs" and "not a blocker" — the search term and the differentiator.*
+*125 chars. Covers the search term ("limit on open tabs"), the calm pause, the shelf, and the escape valve.*
 
 ---
 
 ## Category
 
-**Workflow & Planning** (primary). Not "Fun", not "Social & Communication".
+**Workflow & Planning** (primary).
 
 ---
 
@@ -50,19 +50,21 @@ it at the exact moment you'd talk yourself out of it.
 
 HOW IT WORKS
 
-1. Set your cap. Default is 7. The number isn't the point; having a number is.
+1. Set your cap. Default is 7. Pick your own number in one click.
 
 2. At the cap, the next new tab becomes a calm full-page pause instead of a
-   42nd tab. Three choices: queue the page for later, close something you're
-   done with, or go back to what you were doing.
+   42nd tab. Four choices: shelve the page for later, close a tab you're done
+   with, go back to what you were doing, or trigger a 30-minute Research Burst
+   when you genuinely need extra tabs for a debugging sprint.
 
-3. Raising the cap or turning it off takes 60 seconds. During those 60
-   seconds it shows you the reason you typed when you installed it — in your
-   own words. Tightening is instant. The friction is asymmetric on purpose.
+3. Raising the cap or turning it off takes 60 seconds. During that slow minute
+   it shows you the reason you wrote when you started — in your own words.
+   Tightening is instant. The friction is asymmetric on purpose.
 
-4. Nothing is lost. Every queued page keeps its title and address in the
-   toolbar popup. Reopen anytime, or export the whole queue as markdown links
-   and paste it into your notes.
+4. Nothing is lost. Every shelved tab keeps its title, address, and the note
+   you wrote in a GTD shelf (Today, Snoozed, Someday). Reopen anytime, save
+   whole windows as Project Snapshots, or mirror your shelf straight to a local
+   Markdown file for Obsidian, Logseq, or Notion.
 
 
 IT IS NOT A WEBSITE BLOCKER
@@ -77,99 +79,88 @@ do that well and this doesn't try to.
 
 FREE FOREVER
 
-The whole habit is free, permanently:
+The complete core habit is free, permanently:
 
-  · Tab cap, enforced globally across all windows (opening a new window
-    doesn't bypass it)
-  · The full-page intercept, with the "what am I actually looking for?" box
-  · The 60-second delay gate that shows you your own reason
-  · The queue — one-click restore, plus markdown export
+  · Hard tab cap, enforced across all windows (new windows don't bypass it)
+  · Calm full-page intercept with the "what am I actually looking for?" box
+  · 30-minute Research Burst valve (+5 temporary tabs, automatic snapback)
+  · 60-second Breath Minute delay gate showing your own words
+  · GTD Shelf (Today / Snoozed / Someday) with one-click restore, undo, and
+    Project Snapshots
+  · Zero-server local Markdown vault mirror (sync directly to an .md file on
+    your disk)
   · Reason recall: reopening a domain you excused before shows what you wrote
-    last time
-  · A quiet streak count for days the cap stays tight
-  · Your weekly receipt: intercepts, tabs queued, top distraction
-
-Paying for the habit itself would mean making the free version worse at the
-only thing this product is for. That's not a trade worth making.
+  · Quiet streak counter and local weekly receipt with reclaimed focus hours
+    and your 2-hour peak distraction window
+  · Optional Slack or Discord Accountability Pact webhook (zero URLs shared)
 
 
-PRO — $29/year, for the spiral you haven't broken yet
+PRO — $39 launch one-time ownership ($49 standard), no subscription
 
-  · Ultra focus sessions — a hard cap you can't excuse your way past
-  · YouTube de-pandora — the recommendation sidebar and autoplay, gone
-  · Snooze the queue until a time you choose
-  · A stuck ramp that slows the escape on sites you keep returning to
-  · The full weekly receipt, not the summary
+Pay once and own Pro offline forever. License keys are verified locally on your
+machine using public-key cryptography — no account and no recurring fee:
 
-Licence key verified on your own machine, so Pro works offline.
+  · Ultra Focus sessions — lock your cap during deep sprints
+  · Multi-site De-Pandora — optionally hide algorithmic feeds and sidebars on
+    YouTube, X, Reddit, and LinkedIn (direct links and search still work;
+    per-site permissions requested only when you opt in)
+  · Stuck ramp — slows escape on domains you keep reopening repeatedly
+  · Slack Focus Auto-Shield — optionally set your Slack status to deep work
+    and enable Do Not Disturb while an Ultra Focus session runs
+  · Full weekly receipt & shareable Daylight Studio card
+
+
+TEAMS & CHROME ENTERPRISE
+
+DeepWork Tab supports Chrome Enterprise managed policies (storage.managed) so
+IT admins can deploy standard work-hour caps across managed browsers without
+collecting any employee browsing history or URLs.
 
 
 PRIVACY — the whole story, not a summary
 
-Tab titles, URLs, and everything you type stay in Chrome's local storage on
-your machine. None of it is transmitted, ever.
+Tab titles, URLs, notes, snapshots, and insights stay in Chrome's local storage
+on your machine. None of it is ever transmitted to our servers.
 
-The extension asks once, at setup, whether it may send a daily ping containing
-a random install ID and today's date, so the developer knows whether anyone
-still uses this. Say no and it makes no network request at all.
+At setup the extension asks once whether it may send one anonymous daily ping
+(a random install ID and today's date) so we know whether people still use it.
+Say no and it makes zero network requests.
 
-No account. No sign-up. No analytics. No ads. No AI reading your tabs.
-The source is public — verify instead of trusting:
+No account. No sign-up. No analytics SDK. No ads. No AI reading your tabs.
+The source code is public — verify instead of trusting:
 github.com/Bharath-code/deepwork-tab
-
-
-WHAT THIS WILL NEVER BECOME
-
-No AI classification. No second brain, notes, or tags. No teams. No sync.
-No mobile app. Each of those is a different product, and you know what
-happens next.
-
-It's a tab cap. It intends to stay one.
-
-
-WHY YOU MIGHT NOT WANT THIS
-
-  · You need blocking across your phone and laptop → Freedom
-  · You want to organise and search hundreds of tabs → OneTab, tab groups
-  · You want a timer, not a limit → any Pomodoro extension
-  · You want something that can't be uninstalled → nothing can do that,
-    including this. The delay gate is the ceiling, and that's fine.
 ```
 
-*≈3,100 chars. Well inside the limit, and short enough to be read.*
+*≈3,700 chars. Well inside the 16,000 char limit.*
 
-**Target phrases, all present above:** tab limit · limit tabs chrome · too many tabs · focus mode · tab cap · close tabs without losing them · not a website blocker
+**Target phrases included:** tab limit · limit tabs · too many tabs · focus mode · tab cap · GTD shelf · Obsidian markdown · research burst · not a website blocker
 
 ---
 
-## Screenshots — 1280×800, max 5, in this order
+## Screenshots — 1280×800, 5 ready in `store-listing/screenshots/`
 
-Screenshot 1 is roughly 80% of the install decision. Make it the intercept.
+Regenerated in Warm Daylight Studio light mode via `./tools/preview/shots.sh`:
 
-| # | Shot | Caption overlay (optional, keep short) |
+| # | File | Content |
 |---|---|---|
-| 1 | **The intercept**, mid-use, with a real reason typed in the box and a plausible tab count (41 open · cap 7) | "At the cap, a pause — not a 42nd tab." |
-| 2 | The queue in the popup, one item mid-restore | "Nothing is lost. Reopen anytime." |
-| 3 | The delay gate counting down, showing the user's own typed reason large | "Turning it off takes 60 seconds — and your own words." |
-| 4 | The weekly receipt in the popup | "What last week actually looked like." |
-| 5 | Options / the cap setting | "Seven is a guess. Pick your own." |
+| 1 | `1-intercept.png` | The full-page Daylight Studio intercept with reason box, Research Burst valve, and calm actions |
+| 2 | `2-shelf.png` | The toolbar popup GTD shelf with Today / Snoozed / Someday tabs and one-click restore |
+| 3 | `3-gate.png` | The 60-second Breath Minute delay gate showing the user's own words |
+| 4 | `4-week.png` | The weekly receipt with reclaimed focus hours and peak distraction window |
+| 5 | `5-cap.png` | The onboarding cap dial ("Seven is a guess. Pick your own.") |
 
-**Capture notes:** use real-looking content, never `lorem ipsum` or `example.com`. Dark theme for all five (decided 2026-11-10; the product is dark-first). Don't fake a tab count you can't produce — open 41 tabs for real.
-
-**Current set (2026-11-10):** `store-listing/screenshots/`, rendered from the real pages with demo data by `./tools/preview/shots.sh` (start `node tools/preview/server.mjs` first). Shot 1 shows 8 of 7, not 41. Shot 2 is the shelf at rest, not mid-restore. Shot 5 is the onboarding cap dial, not the settings page. No caption overlays.
-
-**30-second recording:** hit the cap → intercept appears → type a reason → queue it → open popup → restore the tab. No narration needed, no music, no titles. One continuous take.
+**30-second video recording:** hit the cap → intercept appears → type a reason → shelve it → open popup → restore the tab. No narration needed, no music, no titles. One continuous take.
 
 ---
 
 ## Permission justifications
 
-Already written in `store-listing/permissions.md`. Paste each one into the matching field on the review form; don't paraphrase them into something vaguer, since the reviewer is comparing them against the manifest.
+Already updated in `store-listing/permissions.md`. Paste each justification verbatim into the Chrome Web Store review form.
 
 ---
 
 ## After approval
 
-1. Put the listing URL in `site/index.html` (replace the "Install from source" primary CTA — there's a comment marking the spot) and in `site/README.md`.
-2. Update the three SEO pages' CTAs (`vs-freedom.html`, `too-many-tabs-open.html`, `adhd-too-many-tabs.html`) — same placeholder comment in each.
-3. Ask for the first reviews from the weekly receipt at the 14-day streak. Rating feeds ranking; it's the one input that compounds.
+1. Put the live Chrome Web Store listing URL in `site/index.html` (replace the "Install free from source" primary CTA marked by the HTML comment).
+2. Update the three SEO pages' CTAs (`site/vs-freedom.html`, `site/too-many-tabs-open.html`, `site/adhd-too-many-tabs.html`).
+3. Apply for the Chrome Web Store Featured badge and launch on Hacker News Show HN and Product Hunt.

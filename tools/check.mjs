@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
@@ -21,7 +21,7 @@ function fail(msg) {
 }
 
 console.log('1/5 Checking JavaScript syntax across all modules...');
-const jsDirs = ['background', 'content', 'intercept', 'lib', 'options', 'popup', 'ritual', 'shared', 'tools', 'heartbeat/src', 'test'];
+const jsDirs = ['background', 'content', 'intercept', 'lib', 'options', 'popup', 'ritual', 'shared', 'tools', 'welcome', 'heartbeat/src', 'test'];
 const jsFiles = jsDirs.flatMap((d) => walk(join(ROOT, d), ['.js', '.mjs']));
 for (const file of jsFiles) {
   execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
@@ -30,11 +30,16 @@ console.log(`    OK (${jsFiles.length} files verified)`);
 
 console.log('2/5 Checking token sync between shared/tokens.css and site/tokens.css...');
 const sharedTokens = readFileSync(join(ROOT, 'shared/tokens.css'), 'utf8');
-const siteTokens = readFileSync(join(ROOT, 'site/tokens.css'), 'utf8');
-if (sharedTokens !== siteTokens) {
-  fail('site/tokens.css is out of sync with shared/tokens.css. Run: cp shared/tokens.css site/tokens.css');
+const siteTokensPath = join(ROOT, 'site/tokens.css');
+if (!existsSync(siteTokensPath)) {
+  console.log('    OK (site/tokens.css not generated in fresh checkout; gitignored build artifact)');
+} else {
+  const siteTokens = readFileSync(siteTokensPath, 'utf8');
+  if (sharedTokens !== siteTokens) {
+    fail('site/tokens.css is out of sync with shared/tokens.css. Run: cp shared/tokens.css site/tokens.css');
+  }
+  console.log('    OK');
 }
-console.log('    OK');
 
 console.log('3/5 Linting extension CSS discipline...');
 const extCssFiles = [

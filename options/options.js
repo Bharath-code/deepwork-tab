@@ -126,6 +126,13 @@ $('saveBtn').addEventListener('click', async () => {
       return;
     }
     pactUrl = check.url;
+    const pactOrigin = check.provider === 'discord' ? 'https://discord.com/*' : 'https://hooks.slack.com/*';
+    const granted = await chrome.permissions.request({ origins: [pactOrigin] }).catch(() => false);
+    if (!granted) {
+      $('pactMsg').textContent = 'Webhook host permission is required to notify your accountability partner.';
+      $('status').textContent = 'Webhook permission not granted.';
+      return;
+    }
   }
   $('pactMsg').textContent = '';
 
@@ -140,6 +147,12 @@ $('saveBtn').addEventListener('click', async () => {
       return;
     }
     slackToken = sc.token;
+    const granted = await chrome.permissions.request({ origins: ['https://slack.com/*'] }).catch(() => false);
+    if (!granted) {
+      $('slackMsg').textContent = 'Slack host permission is required to sync your focus status.';
+      $('status').textContent = 'Slack permission not granted.';
+      return;
+    }
   }
   $('slackMsg').textContent = '';
 
@@ -166,29 +179,7 @@ $('saveBtn').addEventListener('click', async () => {
     const { active, remainingMs } = sessionState(session);
     if (active) {
       $('status').textContent = `Focus session ends in ${formatRemaining(remainingMs)}. Your cap is locked until then.`;
-      $('vaultConnectBtn')?.addEventListener('click', async () => {
-  try {
-    const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
-    const res = await connectVaultFile(state);
-    if (res.ok) $('vaultState').textContent = `Connected and synced to ${res.name}.`;
-    await paintVault();
-  } catch {
-    $('vaultState').textContent = 'File selection cancelled.';
-  }
-});
-
-$('vaultSyncBtn')?.addEventListener('click', async () => {
-  const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
-  const res = await syncVaultNow(state, { requestPermission: true });
-  $('vaultState').textContent = res.ok ? `Synced to ${res.name}.` : 'Could not write to vault file. Try reconnecting.';
-});
-
-$('vaultDisconnectBtn')?.addEventListener('click', async () => {
-  await disconnectVaultFile();
-  await paintVault();
-});
-
-load();
+      load();
       return;
     }
     openGate(next, breaksStreak(next));
@@ -275,29 +266,7 @@ function openGate(next, streakAtStake) {
 $('cancelBtn').addEventListener('click', () => {
   closeGate();
   $('announce').textContent = 'Cancelled. Your limit is unchanged.';
-  $('vaultConnectBtn')?.addEventListener('click', async () => {
-  try {
-    const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
-    const res = await connectVaultFile(state);
-    if (res.ok) $('vaultState').textContent = `Connected and synced to ${res.name}.`;
-    await paintVault();
-  } catch {
-    $('vaultState').textContent = 'File selection cancelled.';
-  }
-});
-
-$('vaultSyncBtn')?.addEventListener('click', async () => {
-  const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
-  const res = await syncVaultNow(state, { requestPermission: true });
-  $('vaultState').textContent = res.ok ? `Synced to ${res.name}.` : 'Could not write to vault file. Try reconnecting.';
-});
-
-$('vaultDisconnectBtn')?.addEventListener('click', async () => {
-  await disconnectVaultFile();
-  await paintVault();
-});
-
-load();
+  load();
 });
 
 document.addEventListener('keydown', (e) => {

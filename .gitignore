@@ -22,3 +22,6 @@ license-private.jwk.json
 
 # Private founder strategy notes (repo is public)
 founder/
+
+# Chrome Web Store release bundles
+dist/
