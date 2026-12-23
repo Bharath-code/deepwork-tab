@@ -138,13 +138,11 @@ github.com/Bharath-code/deepwork-tab
 
 ## Screenshots — 1280×800, in `store-listing/screenshots/`
 
-**Out of date: re-shoot before submitting.** The pause page, popup and setup changed on 2026-12-23.
-
 Regenerated in Warm Daylight Studio light mode via `./tools/preview/shots.sh`:
 
 | # | File | Content |
 |---|---|---|
-| 1 | `1-intercept.png` | The full-page Daylight Studio intercept with reason box, Research Burst valve, and calm actions |
+| 1 | `1-intercept.png` | The full-page Daylight Studio intercept with your reason, the held link, and the Shelve, Swap and More actions |
 | 2 | `2-shelf.png` | The toolbar popup GTD shelf with Today / Snoozed / Someday tabs and one-click restore |
 | 3 | `3-gate.png` | The 60-second Breath Minute delay gate showing the user's own words |
 | 4 | `4-week.png` | The weekly receipt with held pauses and peak distraction window |

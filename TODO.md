@@ -42,7 +42,7 @@ From the product teardown. One commit per group, so any group can be reverted.
 
 ### T9. Pause page works by keyboard and on a blank tab
 - [x] AC: with a link, `Q`, `C`, `M` and `Enter` act at once; `/` moves to the text box
-- [x] AC: on a blank tab, typed text or an address can be shelved with `Enter`
+- [x] AC: on a blank tab, a typed web address can be shelved with `Enter`; other text gets a hint and no search link is built (store policy)
 - [x] AC: "Go back" keeps the page without adding it to Today
 - [x] AC: two main actions; Burst sits under More
 
@@ -63,7 +63,8 @@ From the product teardown. One commit per group, so any group can be reverted.
 - Re-shooting store screenshots: after this UI settles. **The current ones are out of date.**
 
 ### Founder only
-- Domain, real checkout, Worker and site deploy, `dist/` zip rebuild and store submission
+- [x] Worker and site deploy, `dist/` zip rebuild, store screenshots (2026-12-23)
+- [ ] Domain, real checkout, store submission
 - Ten-person sideload, Show HN post in your own voice
 
 ## Now (2026-10-12)

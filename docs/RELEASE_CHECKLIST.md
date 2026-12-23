@@ -1,13 +1,18 @@
 # Release checklist
 
-Run on the packed zip (`node tools/pack.mjs`, unzip to a clean folder, Load unpacked). Automated checks do not cover these.
+Run on the packed zip (`node tools/pack.mjs`, unzip to a clean folder, Load unpacked). `npm test` does not cover these.
 
-- [ ] `npm test` and `npm run check` pass.
-- [ ] At the cap, a sign-in popup (for example "Sign in with Google") opens normally.
-- [ ] Quit Chrome with tabs open and reopen it: restored tabs are not redirected.
-- [ ] Ctrl/Cmd+click a link at the cap: no pause is counted until you view that tab.
+Last run 2026-12-23 on the v1.0.0 zip, headless with a throwaway profile. Unticked items need a person at a real Chrome window.
+
+- [x] `npm test` and `npm run check` pass.
+- [x] At the cap, a sign-in popup opens normally. (Tested with a local popup window, not a real Google sign-in.)
+- [ ] Quit Chrome with tabs open and reopen it: restored tabs are not redirected. Then wait at least 15 seconds and press Ctrl/Cmd+T: it pauses. (Automation could not test this: restored tabs never reached the extension.)
+- [x] Ctrl/Cmd+click a link at the cap: no pause is counted until you view that tab.
 - [ ] Press Ctrl/Cmd+T at the cap and type straight away: the text lands in the pause page, not the address bar.
-- [ ] With a link at the cap, Q, C, M, Enter and `/` work without clicking first.
-- [ ] Setup: say no to the usage ping, then watch the service worker's Network tab: no requests to our server.
-- [ ] Screenshots in `store-listing/screenshots/` and `site/images/` match the build.
-- [ ] Read the current Chrome Web Store policy on replacing the new tab page and on search boxes. The blank-tab pause has a text box that builds Google search links. Unchecked so far.
+- [x] With a link at the cap, Q, C, M, Enter and `/` work without clicking first.
+- [ ] After Pro unlock delay, focus returns to Shelve.
+- [x] Setup: say no to the usage ping, then watch the service worker's Network tab: no requests to our server.
+- [x] Screenshots in `store-listing/screenshots/` and `site/images/` match the build. (Rendered by `tools/preview/shots.sh` with sample data.)
+- [x] Read the Chrome Web Store policy on new tab pages and search. Typed text on a blank tab is now web addresses only, with no search. One risk remains: [API Use](https://developer.chrome.com/docs/webstore/program-policies/policies#api_use) bars overriding the New Tab page except through the URL Overrides API, and at the cap the extension redirects a new tab to the pause page.
+
+Known limit: after an extension update or re-enable, new tabs can go unpaused for 10 seconds, starting with the first one. Fresh installs are not affected.

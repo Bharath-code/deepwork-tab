@@ -50,6 +50,7 @@
     }
     .stage {
       display: grid;
+      place-content: center;
       place-items: center;
       height: 100%;
     }
@@ -67,7 +68,7 @@
       transform: scale(1.05);
     }
     iframe.page-mode {
-      width: 680px;
+      width: 640px;
       height: 700px;
     }
   </style>
@@ -90,6 +91,8 @@
     if (q.get('sub')) document.getElementById('sub').textContent = q.get('sub');
     const mode = q.get('mode') === 'page' ? 'page-mode' : 'popup-mode';
     f.className = mode;
+    const scale = Number(q.get('scale'));
+    if (scale) Object.assign(f.style, { width: `${640 / scale}px`, height: `${700 / scale}px`, transform: `scale(${scale})`, margin: `${350 - 350 / scale}px ${320 - 320 / scale}px` });
     const src = q.get('src') || '/popup/popup.html';
     const pass = new URLSearchParams();
     for (const k of ['s', 'target', 'titleParam', 'fill', 'click']) {

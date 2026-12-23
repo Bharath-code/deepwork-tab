@@ -135,11 +135,11 @@ test('addRestoringUrls and consumeRestoringUrl allow multi-tab snapshot restores
   assert.equal(expired.remaining.length, 0);
 });
 
-test('text typed on a blank tab becomes an address or a search', () => {
+test('only a web address typed on a blank tab is shelved, never a search', () => {
   assert.deepEqual(typedTarget(' github.com/pulls '), { url: 'https://github.com/pulls', title: 'https://github.com/pulls' });
   assert.equal(typedTarget('http://a.example/x').url, 'http://a.example/x');
   assert.equal(typedTarget('localhost:3000').url, 'http://localhost:3000');
-  assert.deepEqual(typedTarget('css grid gap'), { url: 'https://www.google.com/search?q=css%20grid%20gap', title: 'css grid gap' });
-  assert.match(typedTarget('javascript:alert(1)').url, /^https:\/\/www\.google\.com\/search/);
+  assert.equal(typedTarget('css grid gap'), null);
+  assert.equal(typedTarget('javascript:alert(1)'), null);
   assert.equal(typedTarget('   '), null);
 });

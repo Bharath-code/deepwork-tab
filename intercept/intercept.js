@@ -127,8 +127,8 @@ async function init() {
     $('moreBtn').hidden = true;
     $('more').hidden = false;
     if (fromNewTab) {
-      $('intentLabel').textContent = 'What did you come to look up?';
-      $('intent').placeholder = 'Type it or paste a link, then press Enter';
+      $('intentLabel').textContent = 'Which page did you come to open?';
+      $('intent').placeholder = 'Type or paste a web address, then press Enter';
       $('whereto').textContent = 'Enter shelves it for later. Close one tab and you are through.';
     } else {
       $('intentKey').hidden = true;
@@ -374,8 +374,16 @@ async function laterIt() {
 }
 
 async function shelveTyped() {
-  const typed = typedTarget($('intent').value);
-  if (acting || !typed) return;
+  const text = $('intent').value.trim();
+  const typed = typedTarget(text);
+  if (acting || !text) return;
+  if (!typed) {
+    const hint = 'Type a web address, like github.com, to shelve it.';
+    burstNote(hint);
+    announce(hint);
+    return;
+  }
+  burstNote('');
   acting = true;
   stopBreath();
   await enqueue(typed.url, typed.title, {}, '');
