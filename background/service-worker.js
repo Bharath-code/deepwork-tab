@@ -5,7 +5,7 @@ import { RULE_DEFAULTS, countedTabs, windowQueryFor, isExemptUrl, inWorkHours } 
 import { queueAfterAdd, titleFor, queueCurrentPlan } from '../lib/queue.js';
 import { loosened, easeCap } from '../lib/habit.js';
 import { dayOf, oneThingDue, nextShutdownAt, shutdownDue } from '../lib/ritual.js';
-import { lostIntercepts, rollup, shouldPing } from '../lib/usage.js';
+import { lostIntercepts, rollup, shouldPing, forgottenIds } from '../lib/usage.js';
 import { isPro, clearEntitlementCache } from '../lib/entitlement.js';
 import { validateWebhookUrl, buildPactPayload } from '../lib/pact.js';
 import { mergeWithManaged, sanitizeManagedPolicy } from '../lib/managed.js';
@@ -327,10 +327,9 @@ const post = (path, body) => fetch(PING_URL + path, { method: 'POST', mode: 'no-
 async function flushForget() {
   const { forget = [] } = await chrome.storage.local.get('forget');
   if (!forget.length) return;
-  try {
-    for (const id of forget) await post('/forget', { id });
-    await chrome.storage.local.remove('forget');
-  } catch {}
+  const done = await forgottenIds(forget, (id) => fetch(PING_URL + '/forget', { method: 'POST', body: JSON.stringify({ id }) }));
+  const { forget: now = [] } = await chrome.storage.local.get('forget');
+  await chrome.storage.local.set({ forget: now.filter((id) => !done.includes(id)) });
 }
 
 async function retireId() {
