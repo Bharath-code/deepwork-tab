@@ -78,6 +78,8 @@ let cancelBreath = null;
 async function init() {
   document.documentElement.dataset.phase = dayPhase();
   $('headline').textContent = pickHeadline();
+  // A tab opened in the background is not a pause until someone sees it.
+  if (document.hidden) await new Promise((seen) => document.addEventListener('visibilitychange', seen, { once: true }));
 
   const [{ cap, reason, enabled, oneThing }, { session: storedSession = null, burst: storedBurst = null, capCeiling: ceiling = null }] = await Promise.all([
     chrome.storage.local.get({ cap: 7, reason: '', enabled: true, oneThing: null }),

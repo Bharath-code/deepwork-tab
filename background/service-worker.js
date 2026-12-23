@@ -191,6 +191,7 @@ function logEvent(type, domain = '', value = '') {
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   chrome.runtime.setUninstallURL(UNINSTALL_URL);
   chrome.action.setBadgeText({ text: '' });
+  if (reason === 'install' || reason === 'update') chrome.storage.session.set({ bootAt: 0 });
   if (reason === 'install') {
     await chrome.storage.local.set({
       installId: crypto.randomUUID(),
@@ -244,6 +245,7 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  bootedAt();
   ensureStreak();
   applyManagedPolicy();
   syncYoutube();
@@ -310,6 +312,17 @@ async function shutdownTick() {
   if (await claim('shutdownShown', shutdownDue)) chrome.tabs.create({ url: SHUTDOWN });
 }
 
+const STARTUP_GRACE_MS = 10_000;
+
+// Session restore gives no flag, so tabs created just after the first event of a browser run are left alone.
+async function bootedAt() {
+  const { bootAt } = await chrome.storage.session.get('bootAt');
+  if (bootAt != null) return bootAt;
+  const now = Date.now();
+  await chrome.storage.session.set({ bootAt: now });
+  return now;
+}
+
 let createChain = Promise.resolve();
 
 chrome.tabs.onCreated.addListener((tab) => {
@@ -319,6 +332,8 @@ chrome.tabs.onCreated.addListener((tab) => {
     const target = tab.pendingUrl || tab.url || '';
     if (target.startsWith(chrome.runtime.getURL(''))) return;
     try {
+      if (Date.now() - (await bootedAt()) < STARTUP_GRACE_MS) return;
+      if ((await chrome.windows.get(tab.windowId)).type === 'popup') return;
       if (await claim('oneThingAsked', oneThingDue)) {
         await chrome.tabs.update(tab.id, { url: `${ONE_THING}?target=${encodeURIComponent(target)}` });
         return;
