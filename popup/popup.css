@@ -604,3 +604,19 @@ ul { list-style: none; }
 .reoffer { padding: var(--s2) var(--s3); border-radius: var(--r-sm); background: var(--ochre-soft); color: var(--ochre); font-size: var(--fs-caption); }
 .frog { width: 100%; justify-content: flex-start; min-height: 40px; font-size: var(--fs-caption); }
 #lens.automatic .lens-off { stroke: var(--accent); }
+
+.fold { margin-top: var(--s2); }
+
+.fold summary {
+  min-height: 28px;
+  cursor: pointer;
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  line-height: 28px;
+}
+
+.share[open] { flex-wrap: wrap; justify-content: flex-end; }
+
+.share summary { list-style: none; cursor: pointer; }
+
+.share summary::-webkit-details-marker { display: none; }

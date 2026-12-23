@@ -536,9 +536,9 @@ function stopBreath() {
   if (!cancelBreath) return false;
   cancelBreath();
   cancelBreath = null;
-  $('burstBtn').textContent = '30m Research Burst';
+  $('burstBtn').textContent = 'More tabs for 30 min';
   burstNote('');
-  announce('Research Burst cancelled');
+  announce('Extra tabs cancelled');
   return true;
 }
 
@@ -548,14 +548,14 @@ async function openBurst(reason) {
   const ready = await readyBurst(reason);
   if (acting) return;
   if (!ready.ok) {
-    $('burstBtn').textContent = '30m Research Burst';
+    $('burstBtn').textContent = 'More tabs for 30 min';
     burstNote(ready.error);
     announce(ready.error);
     return;
   }
   acting = true;
   await chrome.storage.local.set({ burst: ready.burst });
-  announce(`Research Burst active for 30 minutes at cap ${ready.burst.cap}`);
+  announce(`Extra tabs for 30 minutes: cap ${ready.burst.cap}`);
   passThrough();
 }
 
@@ -570,11 +570,11 @@ $('burstBtn').addEventListener('click', async () => {
     $('intent').focus();
     return;
   }
-  $('burstBtn').textContent = 'Cancel burst';
-  announce(`Breathe. The burst opens in ${BURST_BREATH_SECONDS} seconds. Escape cancels.`);
+  $('burstBtn').textContent = 'Cancel';
+  announce(`Breathe. The extra tabs open in ${BURST_BREATH_SECONDS} seconds. Escape cancels.`);
   cancelBreath = breathe(
     BURST_BREATH_SECONDS,
-    (left) => burstNote(`Breathe. The burst opens in ${left}s. Esc cancels.`),
+    (left) => burstNote(`Breathe. The extra tabs open in ${left}s. Esc cancels.`),
     () => openBurst(reason)
   );
 });

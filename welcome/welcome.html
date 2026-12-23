@@ -71,38 +71,8 @@
       <p class="hint num">← → to adjust</p>
     </section>
 
-    <section data-step="day" hidden>
-      <p class="step num rf-row" style="--i:-1"></p>
-      <h1 class="rf" tabindex="-1">Your day</h1>
-      <p class="lede rf-row" style="--i:0">Optional. Leave it off and the cap holds all day.</p>
-      <div class="glass panel rf-row" style="--i:1">
-        <label class="toggle">
-          <input id="schedOn" type="checkbox">
-          <span>Only enforce during work hours</span>
-        </label>
-        <div id="schedTimes" class="times" hidden>
-          <label><span>From</span><input id="schedStart" type="time" required></label>
-          <label><span>To</span><input id="schedEnd" type="time" required></label>
-          <span class="muted small">Mon-Fri. Change the days in settings.</span>
-        </div>
-      </div>
-      <div class="glass panel rf-row" style="--i:2">
-        <label class="toggle">
-          <input id="ritualOne" type="checkbox">
-          <span>Start my day with One Thing</span>
-        </label>
-        <label class="toggle">
-          <input id="ritualShut" type="checkbox">
-          <span>A short shutdown when work ends</span>
-        </label>
-        <p class="muted small">Both happen only inside work hours, at most once a day, and skip with one key.</p>
-      </div>
-      <div class="actions rf-row" style="--i:3">
-        <button class="primary" data-go>Continue <kbd>↵</kbd></button>
-      </div>
-    </section>
-
     <section data-step="help" hidden>
+      <p class="step num rf-row" style="--i:-1"></p>
       <h1 class="rf" tabindex="-1">Help improve DeepWork Tab?</h1>
       <p class="lede rf-row" style="--i:0">Sends only a random install ID and today's date once a day so we can measure retention. Never your tabs, sites, counts, or words. You can change this anytime in settings.</p>
       <div class="actions rf-row" style="--i:1">

@@ -58,7 +58,7 @@ function renderHeader(count, cap, { active, burstActive, remainingMs, burstRemai
   $('cap').textContent = cap;
   const lead = offHours ? `Resting until ${resume}`
     : active ? `Focus - ${formatRemaining(remainingMs)} left`
-    : burstActive ? `Burst - ${formatRemaining(burstRemainingMs)} left`
+    : burstActive ? `Extra tabs - ${formatRemaining(burstRemainingMs)} left`
     : { over: `Close ${count - cap} to get under`, at: 'New tabs pause', near: 'One left', calm: '' }[state];
   const days = streakDays(streak);
   const run = days ? `day ${days} - ${phase(days).toLowerCase()}` : '';
@@ -669,7 +669,7 @@ async function openBurst(reason) {
     return;
   }
   await chrome.storage.local.set({ burst: ready.burst });
-  $('status').textContent = `Research Burst active for 30 minutes at cap ${ready.burst.cap}`;
+  $('status').textContent = `Extra tabs for 30 minutes: cap ${ready.burst.cap}`;
   render();
 }
 
@@ -697,10 +697,10 @@ $('burstForm').addEventListener('submit', async (e) => {
   $('burstReason').readOnly = true;
   $('burstGo').disabled = true;
   $('burstCancel').focus();
-  $('status').textContent = `Breathe. The burst opens in ${BURST_BREATH_SECONDS} seconds. Keep this open.`;
+  $('status').textContent = `Breathe. The extra tabs open in ${BURST_BREATH_SECONDS} seconds. Keep this open.`;
   cancelBreath = breathe(
     BURST_BREATH_SECONDS,
-    (left) => burstHint(`Breathe. The burst opens in ${left}s. Keep this open.`),
+    (left) => burstHint(`Breathe. The extra tabs open in ${left}s. Keep this open.`),
     () => openBurst(reason)
   );
 });

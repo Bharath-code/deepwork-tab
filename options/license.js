@@ -19,11 +19,11 @@ async function toggleSite(origin, label) {
   try {
     if (granted) {
       await chrome.permissions.remove({ origins: [origin] });
-      $('licenseMsg').textContent = `${label} feed filter turned off.`;
+      $('licenseMsg').textContent = `${label} feeds are showing again.`;
     } else {
       const ok = await chrome.permissions.request({ origins: [origin] });
       $('licenseMsg').textContent = ok
-        ? `${label} feed filter is on.`
+        ? `${label} feeds are hidden.`
         : `No change for ${label}. You can grant access later.`;
     }
   } catch {
@@ -45,12 +45,12 @@ async function paintDePandora(pro) {
     if (!btn) continue;
     const granted = await siteGranted(site.origin);
     if (granted) active.push(site.label);
-    btn.textContent = granted ? `${site.label}: On` : `Allow on ${site.label}`;
+    btn.textContent = granted ? `${site.label} feeds hidden` : `Hide ${site.label} feeds`;
     btn.classList.toggle('primary', granted);
   }
   $('youtubePerm').textContent = active.length
-    ? `Feed filters active on: ${active.join(', ')}. Click a site to toggle.`
-    : 'Optional Pro feed filters: hide home feeds and recommendations while keeping direct links readable.';
+    ? `Feeds hidden on: ${active.join(', ')}. Click a site to toggle.`
+    : 'Optional with Pro: hide home feeds and recommendations. Direct links stay readable.';
 }
 
 async function paint() {

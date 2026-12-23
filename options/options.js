@@ -127,6 +127,7 @@ $('saveBtn').addEventListener('click', async () => {
   if (pactEnabled) {
     const check = validateWebhookUrl(pactRaw);
     if (!check.valid) {
+      $('advanced').open = true;
       $('pactMsg').textContent = check.error;
       $('status').textContent = check.error;
       return;
@@ -135,6 +136,7 @@ $('saveBtn').addEventListener('click', async () => {
     const pactOrigin = check.provider === 'discord' ? 'https://discord.com/*' : 'https://hooks.slack.com/*';
     const granted = await chrome.permissions.request({ origins: [pactOrigin] }).catch(() => false);
     if (!granted) {
+      $('advanced').open = true;
       $('pactMsg').textContent = 'Webhook host permission is required to notify your accountability partner.';
       $('status').textContent = 'Webhook permission not granted.';
       return;
