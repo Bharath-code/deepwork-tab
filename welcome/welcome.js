@@ -156,20 +156,6 @@ const commit = {
       return;
     }
     await chrome.storage.local.set({ cap, ease: null });
-  },
-  async day() {
-    const start = $('schedStart').value || RULE_DEFAULTS.schedule.start;
-    const end = $('schedEnd').value || RULE_DEFAULTS.schedule.end;
-    if ($('schedOn').checked && start === end) {
-      $('announce').textContent = 'Work hours need different start and end times.';
-      $('schedStart').focus();
-      return false;
-    }
-    const { schedule } = await chrome.storage.local.get({ schedule: RULE_DEFAULTS.schedule });
-    await chrome.storage.local.set({
-      schedule: { ...schedule, on: $('schedOn').checked, start, end },
-      rituals: { oneThing: $('ritualOne').checked, shutdown: $('ritualShut').checked }
-    });
   }
 };
 
@@ -216,7 +202,6 @@ const nudge = (d) => {
 };
 $('capDown').addEventListener('click', () => nudge(-1));
 $('capUp').addEventListener('click', () => nudge(1));
-$('schedOn').addEventListener('change', () => ($('schedTimes').hidden = !$('schedOn').checked));
 
 $('clearAll').addEventListener('click', async () => {
   const tabs = await openTabs();
@@ -227,9 +212,8 @@ $('clearAll').addEventListener('click', async () => {
 document.addEventListener('keydown', (e) => {
   if (e.isComposing || e.keyCode === 229) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const typing = e.target.matches('textarea, input[type="time"]');
+  const typing = e.target.matches('textarea');
   if (e.key === 'Enter' && !e.shiftKey && !e.target.matches('button')) {
-    if (e.target.matches('input[type="time"]')) return;
     e.preventDefault();
     const go = section(step).querySelector('[data-go]:not([hidden])');
     go?.click();
@@ -251,7 +235,6 @@ async function init() {
     onboardStep: 'welcome',
     reason: '',
     cap: 7,
-    rituals: { oneThing: false, shutdown: false },
     ...RULE_DEFAULTS
   });
   if (s.onboarded !== false) {
@@ -261,12 +244,6 @@ async function init() {
   self = await chrome.tabs.getCurrent();
   cap = clampCap(s.cap);
   $('reason').value = s.reason;
-  $('schedOn').checked = s.schedule.on;
-  $('schedTimes').hidden = !s.schedule.on;
-  $('schedStart').value = s.schedule.start;
-  $('schedEnd').value = s.schedule.end;
-  $('ritualOne').checked = s.rituals.oneThing;
-  $('ritualShut').checked = s.rituals.shutdown;
   show(STEPS.includes(s.onboardStep) ? s.onboardStep : 'welcome');
 }
 

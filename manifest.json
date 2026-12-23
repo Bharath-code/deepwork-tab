@@ -12,7 +12,6 @@
     "*://x.com/*",
     "*://www.reddit.com/*",
     "*://www.linkedin.com/*",
-    "https://slack.com/*",
     "https://hooks.slack.com/*",
     "https://discord.com/*"
   ],

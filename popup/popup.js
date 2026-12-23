@@ -6,13 +6,12 @@ import {
   titleFor,
   queueAfterAdd,
   filterByBucket,
-  queueStatus,
   createSnapshot,
   snapshotsAfterSave
 } from '../lib/queue.js';
 import { sessionState, formatRemaining } from '../lib/session.js';
 import { BURST_BREATH_SECONDS, breathe, burstState, canStartBurst, effectiveLiveCap, prepareBurst } from '../lib/burst.js';
-import { reclaimedFocus, detectPeakInsight } from '../lib/insights.js';
+import { detectPeakInsight } from '../lib/insights.js';
 import { RULE_DEFAULTS, countedTabs, windowQueryFor, inWorkHours } from '../lib/rules.js';
 import { streakDays, missedYesterday, phase, topFeeling, reofferDue, frogCollapsed, isStale } from '../lib/habit.js';
 import { cleanThing, finishThing, thingsDoneThisWeek } from '../lib/ritual.js';
@@ -59,7 +58,7 @@ function renderHeader(count, cap, { active, burstActive, remainingMs, burstRemai
   $('cap').textContent = cap;
   const lead = offHours ? `Resting until ${resume}`
     : active ? `Focus - ${formatRemaining(remainingMs)} left`
-    : burstActive ? `Burst - ${formatRemaining(burstRemainingMs)} left`
+    : burstActive ? `Extra tabs - ${formatRemaining(burstRemainingMs)} left`
     : { over: `Close ${count - cap} to get under`, at: 'New tabs pause', near: 'One left', calm: '' }[state];
   const days = streakDays(streak);
   const run = days ? `day ${days} - ${phase(days).toLowerCase()}` : '';
@@ -78,9 +77,6 @@ function renderReceipt(weekLog, pro, streak) {
   $('upsell').hidden = pro;
   if (!hasAny) return;
   $('rIntercepts').textContent = intercepts;
-  const reclaimed = reclaimedFocus(weekLog);
-  $('rReclaimed').textContent = reclaimed.label;
-  $('rReclaimed').title = `Estimated ~12 minutes protected per held moment (${reclaimed.held} held)`;
   const insight = detectPeakInsight(weekLog);
   $('rInsightRow').hidden = !insight;
   if (insight) $('rInsightRow').textContent = insight.summary;
@@ -178,9 +174,6 @@ async function render() {
     $('shelfCount').textContent = queue.length;
     return;
   }
-
-  const qStatus = queueStatus(queue);
-  $('queueWarn').hidden = !qStatus.nearLimit;
 
   const bucketed = filterByBucket(queue, activeBucket);
   const shown = bucketed.map((item) => ({ item, i: queue.indexOf(item) })).filter(({ item, i }) => {
@@ -408,7 +401,7 @@ async function restoreItem(item, index, li) {
   $('swap').hidden = false;
   const list = $('swapTabs');
   list.replaceChildren();
-  const candidates = tabs.slice().sort((a, b) => (a.lastAccessed || 0) - (b.lastAccessed || 0));
+  const candidates = countedTabs(tabs, rules).sort((a, b) => (a.lastAccessed || 0) - (b.lastAccessed || 0));
   for (const t of candidates) {
     const li = document.createElement('li');
     const btn = document.createElement('button');
@@ -650,12 +643,12 @@ function burstHint(text) {
 }
 
 async function burstContext() {
-  const [{ cap, session, burst }, rules] = await Promise.all([
-    chrome.storage.local.get({ cap: 7, session: null, burst: null }),
+  const [{ cap, session, burst, capCeiling: ceiling }, rules] = await Promise.all([
+    chrome.storage.local.get({ cap: 7, session: null, burst: null, capCeiling: null }),
     chrome.storage.local.get(RULE_DEFAULTS)
   ]);
   const open = countedTabs(await chrome.tabs.query(windowQueryFor(rules)), rules).length;
-  return { baseCap: cap, session, burst, open };
+  return { baseCap: cap, session, burst, open, ceiling };
 }
 
 function closeBurstForm() {
@@ -676,7 +669,7 @@ async function openBurst(reason) {
     return;
   }
   await chrome.storage.local.set({ burst: ready.burst });
-  $('status').textContent = `Research Burst active for 30 minutes at cap ${ready.burst.cap}`;
+  $('status').textContent = `Extra tabs for 30 minutes: cap ${ready.burst.cap}`;
   render();
 }
 
@@ -704,10 +697,10 @@ $('burstForm').addEventListener('submit', async (e) => {
   $('burstReason').readOnly = true;
   $('burstGo').disabled = true;
   $('burstCancel').focus();
-  $('status').textContent = `Breathe. The burst opens in ${BURST_BREATH_SECONDS} seconds. Keep this open.`;
+  $('status').textContent = `Breathe. The extra tabs open in ${BURST_BREATH_SECONDS} seconds. Keep this open.`;
   cancelBreath = breathe(
     BURST_BREATH_SECONDS,
-    (left) => burstHint(`Breathe. The burst opens in ${left}s. Keep this open.`),
+    (left) => burstHint(`Breathe. The extra tabs open in ${left}s. Keep this open.`),
     () => openBurst(reason)
   );
 });
@@ -729,7 +722,7 @@ $('snapSaveBtn').addEventListener('click', async () => {
   const rules = await chrome.storage.local.get(RULE_DEFAULTS);
   const allTabs = await chrome.tabs.query(windowQueryFor(rules));
   const open = countedTabs(allTabs, rules);
-  const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const stamp = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   const snap = createSnapshot(`Workspace ${stamp}`, open);
   if (!snap) return;
   const { snapshots = [], queue = [], oneThing = null } = await chrome.storage.local.get(['snapshots', 'queue', 'oneThing']);

@@ -5,13 +5,11 @@ import { RULE_DEFAULTS, countedTabs, windowQueryFor, isExemptUrl, inWorkHours } 
 import { queueAfterAdd, titleFor, queueCurrentPlan } from '../lib/queue.js';
 import { loosened, easeCap } from '../lib/habit.js';
 import { dayOf, oneThingDue, nextShutdownAt, shutdownDue } from '../lib/ritual.js';
-import { lostIntercepts, rollup, shouldPing } from '../lib/usage.js';
-import { isPro, getEntitlement, clearEntitlementCache } from '../lib/entitlement.js';
+import { lostIntercepts, rollup, shouldPing, forgottenIds } from '../lib/usage.js';
+import { isPro, clearEntitlementCache } from '../lib/entitlement.js';
 import { validateWebhookUrl, buildPactPayload } from '../lib/pact.js';
-import { mergeWithManaged, sanitizeManagedPolicy } from '../lib/managed.js';
+import { mergeWithManaged, sanitizeManagedPolicy, capCeiling } from '../lib/managed.js';
 import { consumeRestoringUrl } from '../lib/intercept.js';
-import { validateSlackToken, buildSlackFocusPayloads, buildSlackClearPayload } from '../lib/integrations.js';
-import { deriveMemberHash, buildTeamReportPayload, shouldSendTeamReport } from '../lib/team-report.js';
 import { API_ORIGIN, UNINSTALL_URL } from '../shared/config.js';
 
 const DEFAULTS = { cap: 7, enabled: true, reason: '', onboarded: true };
@@ -67,35 +65,19 @@ async function readManagedPolicy() {
 
 async function applyManagedPolicy() {
   const managed = await readManagedPolicy();
+  const ceiling = capCeiling(managed);
+  if (ceiling == null) await chrome.storage.local.remove('capCeiling');
+  else {
+    const { burst = null } = await chrome.storage.local.get('burst');
+    const over = burstState(burst).active && burst.cap > ceiling;
+    await chrome.storage.local.set({ capCeiling: ceiling, ...(over ? { burst: { ...burst, endsAt: Date.now() - 1000 } } : {}) });
+  }
   if (!Object.keys(managed).length) return;
   const local = await chrome.storage.local.get({ ...DEFAULTS, ...RULE_DEFAULTS, licenseToken: '' });
   const merged = mergeWithManaged(local, managed);
   await chrome.storage.local.set(merged);
 }
 
-async function syncSlackFocus(session) {
-  if (!(await isPro())) return;
-  const { slack = null } = await chrome.storage.local.get('slack');
-  if (!slack?.enabled || !slack?.token) return;
-  const check = validateSlackToken(slack.token);
-  if (!check.valid) return;
-  const st = sessionState(session);
-  const headers = {
-    Authorization: `Bearer ${check.token}`,
-    'Content-Type': 'application/json; charset=utf-8'
-  };
-  try {
-    if (st.active) {
-      const { profileBody, dndMinutes } = buildSlackFocusPayloads({ endsAt: session.endsAt });
-      await fetch('https://slack.com/api/users.profile.set', { method: 'POST', headers, body: JSON.stringify(profileBody) });
-      await fetch(`https://slack.com/api/dnd.setSnooze?num_minutes=${dndMinutes}`, { method: 'POST', headers: { Authorization: headers.Authorization } });
-      chrome.alarms.create('slack-clear', { when: session.endsAt });
-    } else {
-      await fetch('https://slack.com/api/users.profile.set', { method: 'POST', headers, body: JSON.stringify(buildSlackClearPayload()) });
-      await chrome.alarms.clear('slack-clear');
-    }
-  } catch {}
-}
 async function activeCap() {
   const [{ cap }, { session = null, burst = null }] = await Promise.all([
     cfg(),
@@ -209,6 +191,7 @@ function logEvent(type, domain = '', value = '') {
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   chrome.runtime.setUninstallURL(UNINSTALL_URL);
   chrome.action.setBadgeText({ text: '' });
+  if (reason === 'install') chrome.storage.session.set({ bootAt: 0 });
   if (reason === 'install') {
     await chrome.storage.local.set({
       installId: crypto.randomUUID(),
@@ -221,7 +204,11 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') });
   }
   chrome.alarms.create('ping', { periodInMinutes: 360 });
-  if (reason === 'update') retireUnconsented();
+  if (reason === 'update') {
+    retireUnconsented();
+    chrome.storage.local.remove(['slack', 'teamId', 'lastTeamReportDay']);
+    chrome.alarms.clear('slack-clear');
+  }
   ensureStreak();
   applyManagedPolicy();
   syncYoutube();
@@ -245,7 +232,7 @@ chrome.commands.onCommand.addListener(async (command) => {
   const { queue = [] } = await chrome.storage.local.get('queue');
   const next = queueAfterAdd(queue, { url, title: titleFor(url, tab.title), ts: Date.now() });
   await chrome.storage.local.set({ queue: next });
-  if (next !== queue) {
+  if (next.length > queue.length) {
     let domain = '';
     try {
       domain = new URL(url).hostname.replace(/^www\./, '');
@@ -258,6 +245,7 @@ chrome.commands.onCommand.addListener(async (command) => {
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  bootedAt();
   ensureStreak();
   applyManagedPolicy();
   syncYoutube();
@@ -324,6 +312,17 @@ async function shutdownTick() {
   if (await claim('shutdownShown', shutdownDue)) chrome.tabs.create({ url: SHUTDOWN });
 }
 
+const STARTUP_GRACE_MS = 10_000;
+
+// Session restore gives no flag, so tabs created just after the first event of a browser run are left alone.
+async function bootedAt() {
+  const { bootAt } = await chrome.storage.session.get('bootAt');
+  if (bootAt != null) return bootAt;
+  const now = Date.now();
+  await chrome.storage.session.set({ bootAt: now });
+  return now;
+}
+
 let createChain = Promise.resolve();
 
 chrome.tabs.onCreated.addListener((tab) => {
@@ -333,6 +332,8 @@ chrome.tabs.onCreated.addListener((tab) => {
     const target = tab.pendingUrl || tab.url || '';
     if (target.startsWith(chrome.runtime.getURL(''))) return;
     try {
+      if (Date.now() - (await bootedAt()) < STARTUP_GRACE_MS) return;
+      if ((await chrome.windows.get(tab.windowId)).type === 'popup') return;
       if (await claim('oneThingAsked', oneThingDue)) {
         await chrome.tabs.update(tab.id, { url: `${ONE_THING}?target=${encodeURIComponent(target)}` });
         return;
@@ -348,10 +349,9 @@ const post = (path, body) => fetch(PING_URL + path, { method: 'POST', mode: 'no-
 async function flushForget() {
   const { forget = [] } = await chrome.storage.local.get('forget');
   if (!forget.length) return;
-  try {
-    for (const id of forget) await post('/forget', { id });
-    await chrome.storage.local.remove('forget');
-  } catch {}
+  const done = await forgottenIds(forget, (id) => fetch(PING_URL + '/forget', { method: 'POST', body: JSON.stringify({ id }) }));
+  const { forget: now = [] } = await chrome.storage.local.get('forget');
+  await chrome.storage.local.set({ forget: now.filter((id) => !done.includes(id)) });
 }
 
 async function retireId() {
@@ -399,7 +399,6 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
     clearEntitlementCache();
     syncYoutube();
   }
-  if (changes.session) syncSlackFocus(changes.session.newValue);
   if (changes.queue) rescheduleSnooze();
   if (changes.burst) {
     scheduleBurstEnd();
@@ -424,36 +423,6 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
 });
 
-async function sendTeamReportIfConfigured(day) {
-  if (!PING_URL) return;
-  const ent = await getEntitlement();
-  if (!ent.valid || ent.plan !== 'team') return;
-  const { teamId = '', installId = '', weekLog = [], lastTeamReportDay = '', licenseToken = '' } = await chrome.storage.local.get({
-    teamId: '',
-    installId: '',
-    weekLog: [],
-    lastTeamReportDay: '',
-    licenseToken: ''
-  });
-  if (!licenseToken || !shouldSendTeamReport({ teamId, lastTeamReportDay, today: day })) return;
-  const id = installId || crypto.randomUUID();
-  if (!installId) await chrome.storage.local.set({ installId: id });
-  const memberHash = await deriveMemberHash(id, teamId);
-  const payload = buildTeamReportPayload({ teamId, memberHash, weekLog });
-  if (!payload) return;
-  try {
-    const res = await fetch(`${PING_URL}/teams/report`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${licenseToken}`
-      },
-      body: JSON.stringify(payload)
-    });
-    if (res.ok) await chrome.storage.local.set({ lastTeamReportDay: day });
-  } catch {}
-}
-
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'snooze') {
     await rescheduleSnooze();
@@ -461,10 +430,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
   if (alarm.name === 'burst-end') {
     await scheduleBurstEnd();
-    return;
-  }
-  if (alarm.name === 'slack-clear') {
-    await syncSlackFocus(null);
     return;
   }
   if (alarm.name === 'shutdown' || alarm.name === 'shutdown-later') {
@@ -480,7 +445,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   await flushForget();
   const state = await chrome.storage.local.get(['telemetry', 'installId', 'lastPing']);
   const day = new Date().toISOString().slice(0, 10);
-  await sendTeamReportIfConfigured(day);
   if (!shouldPing(state, day)) return;
   try {
     await post('/', { id: state.installId, day });

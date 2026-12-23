@@ -1,5 +1,7 @@
 # DeepWork Tab — Design Doc v2: "Depth of Field"
 
+> **Amendment, 2026-12-23:** the shipped accent is forest green (`shared/tokens.css`), not Lumen gold.
+
 *Drafted 2026-10-11. Status: **proposal**. It replaces `DESIGN.md` ("The Held Breath") once you approve it. The visual companion (every screen, the flows and live motion) is the canvas: https://claude.ai/artifact/Q7rCTWM9ZsE1aeQ2GZrqUP (private until shared).*
 
 > **One line:** focus is a narrow depth of field. One thing is sharp and everything else is soft. The product does exactly that to the browser, and now the design does it too.

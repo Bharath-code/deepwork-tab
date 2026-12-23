@@ -230,10 +230,10 @@
           </div>
 
           <div class="g-panel" role="tabpanel" id="panel-week" aria-labelledby="tab-week" hidden>
-            <img class="studio-shot" src="images/4-week.png" width="1280" height="800" loading="lazy" alt="DeepWork Tab weekly receipt showing held moments, reclaimed focus hours, peak distraction window, and private shareable card">
+            <img class="studio-shot" src="images/4-week.png" width="1280" height="800" loading="lazy" alt="DeepWork Tab weekly receipt showing held moments, peak distraction window, and private shareable card">
             <div class="shot-meta">
-              <h3>Reclaimed focus hours, computed locally</h3>
-              <p>See how many impulses held, estimated focus hours protected, and your 2-hour peak distraction window. Export a clean share card with zero domains or URLs.</p>
+              <h3>Your week, computed locally</h3>
+              <p>See how many pauses held and your 2-hour peak distraction window. Export a clean share card with zero domains or URLs.</p>
             </div>
           </div>
 
@@ -375,7 +375,7 @@
     </div>
   </section>
 
-  <!-- Pricing: Free Forever + Personal Pro Ownership + Team Pilot -->
+  <!-- Pricing: Free Forever + Personal Pro -->
   <section class="band" id="pricing">
     <p class="rail">Pricing</p>
     <div class="rail-body">
@@ -392,7 +392,7 @@
           <p class="tier-price"><span class="tier-num num">$0</span></p>
           <p class="tier-out">Put a calm number on your open tabs.</p>
           <ul>
-            <li>Hard tab cap enforced across all Chrome windows</li>
+            <li>Hard tab cap across all Chrome windows (up to 3 pinned tabs are free; sign-in popups are never interrupted)</li>
             <li>Full-page intercept with reason recall and feeling tags</li>
             <li>30-minute Research Burst valve (5 extra tabs, twice a day)</li>
             <li>60-second Breath Minute delay gate</li>
@@ -408,19 +408,18 @@
           <h3>Personal Pro</h3>
           <p class="tier-price">
             <span class="tier-num num">$39</span>
-            <span class="tier-per">launch once (standard $49)</span>
+            <span class="tier-per">once</span>
           </p>
           <p class="tier-out">Break algorithmic spirals and protect deep sprints.</p>
           <ul>
             <li>Ultra Focus sessions that lock your cap for 5 to 240 minutes</li>
             <li>Hide algorithmic feeds on YouTube, X, Reddit, and LinkedIn (search and direct links still work)</li>
             <li>Gradual pause ramp that slows impulsive return visits to the same domain</li>
-            <li>Slack Focus Auto-Shield sets deep-work status and DND during Ultra Focus</li>
             <li>Full weekly breakdown: 7-day trend chart, shelf rate, and top 3 distracting domains</li>
             <li>Offline license key verified on your own computer, no account needed</li>
           </ul>
           <!-- Replace href with your live Dodo Payments checkout link and text with "Own Personal Pro - $39 once" when live -->
-          <a class="btn-primary" href="#notify" data-dodo="lifetime">Reserve $39 launch price</a>
+          <a class="btn-primary" href="#notify" data-dodo="lifetime">Tell me when Pro opens</a>
           <p class="tier-note">
             Checkout opens via Dodo Payments at Chrome Web Store launch. Includes all v1 updates forever,
             offline license verification, and a 14-day no-questions refund.
@@ -428,18 +427,6 @@
         </article>
       </div>
 
-      <article class="team-banner">
-        <div class="team-copy">
-          <p class="tier-flag">For engineering and remote teams</p>
-          <h3>Team Quiet Hours - <span class="num">$49/mo</span> pilot</h3>
-          <p>
-            Deploy consistent focus hours across managed Chrome browsers using native Chrome Enterprise policy
-            (<code>storage.managed</code>). Optional team focus summaries are aggregated only across five or more
-            teammates, with zero employee browsing history or URLs collected.
-          </p>
-        </div>
-        <a class="btn-quiet team-cta" href="#notify" data-dodo="team">Join the team pilot</a>
-      </article>
     </div>
   </section>
 
@@ -451,7 +438,7 @@
       <div class="faq">
         <details>
           <summary>What if I need more tabs during a debugging sprint?</summary>
-          <p>Trigger a 30-minute Research Burst straight from the intercept screen. Type a reason, breathe for 15 seconds, and your cap goes up by 5 for 30 minutes, twice a day at most, so you never feel forced to uninstall the extension during urgent work. When 30 minutes pass, your limit snaps back automatically. Burst is offered while you are fewer than 5 tabs over your limit.</p>
+          <p>Open a 30-minute Research Burst from the pause page (More, then More tabs for 30 min). Type a reason, breathe for 15 seconds, and your cap goes up by 5 for 30 minutes, twice a day at most, so you never feel forced to uninstall the extension during urgent work. When 30 minutes pass, your limit snaps back automatically. Burst is offered while you are fewer than 5 tabs over your limit.</p>
         </details>
         <details>
           <summary>What if I need the tab I was about to open?</summary>
@@ -463,11 +450,11 @@
         </details>
         <details>
           <summary>Does it watch or transmit my browsing?</summary>
-          <p>No. Tab titles, URLs, notes, snapshots, and insights remain strictly in Chrome's local storage on your device. Setup asks once whether it may send one anonymous daily ping containing a random install ID and today's date so we can measure retention. Say no and it makes zero network requests, unless you opt into Slack Focus Auto-Shield or an Accountability Pact webhook in settings.</p>
+          <p>No. Tab titles, URLs, notes, snapshots, and insights remain strictly in Chrome's local storage on your device. Setup asks once whether it may send one anonymous daily ping containing a random install ID and today's date so we can measure retention. Say no and it sends us nothing. An Accountability Pact webhook, if you set one up, posts to your own Slack or Discord.</p>
         </details>
         <details>
           <summary>Why sell Personal Pro as a one-time payment instead of a subscription?</summary>
-          <p>Solo tools that run locally on your own machine should not charge perpetual rent. Pay $39 once during launch ($49 standard), verify your cryptographic key offline, and own it without recurring bills. Subscriptions are reserved for B2B Team Quiet Hours pilots.</p>
+          <p>Solo tools that run locally on your own machine should not charge perpetual rent. Pay $39 once, verify your cryptographic key offline, and own it without recurring bills.</p>
         </details>
         <details>
           <summary>What if Personal Pro is not worth it for me?</summary>
@@ -496,7 +483,7 @@
         <li><code>alarms</code><span>Time the opt-in daily heartbeat, rituals, 30-minute Research Burst expiry, and snooze wakeups.</span></li>
         <li><code>favicon</code><span>Display locally cached site icons inside the intercept card and shelf with zero external icon requests.</span></li>
         <li><code>scripting</code><span>Register optional Pro feed filters on YouTube, X, Reddit, or LinkedIn only after you grant explicit per-site permission.</span></li>
-        <li><code>host</code><span>Contact only the anonymous heartbeat endpoint when opted in. Slack status and webhook hosts are optional and never requested at install.</span></li>
+        <li><code>host</code><span>Contact only the anonymous heartbeat endpoint when opted in. Webhook hosts are optional and never requested at install.</span></li>
       </ul>
       <p class="perms-foot">
         Uninstalling removes all local storage immediately. <a href="privacy.html">Read the full privacy policy</a>
@@ -512,7 +499,7 @@
     <div class="rail-body">
       <h2>Get one email when it lands on the Chrome Web Store.</h2>
       <p class="band-lede">
-        Leave your email for a single note on launch day plus the $39 launch ownership link.
+        Leave your email for a single note on launch day, with the link to buy Pro for $39 once if you want it.
         No drip sequences, no marketing blasts.
       </p>
 

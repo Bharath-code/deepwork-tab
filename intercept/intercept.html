@@ -18,7 +18,6 @@
           <span id="lens"></span>
           <span class="num" id="meta"></span>
         </span>
-        <button id="burstBtn" type="button" class="burst-pill" hidden>30m Research Burst</button>
       </div>
 
       <h1 id="headline">Pause before the next tab.</h1>
@@ -41,7 +40,7 @@
 
       <div id="choose">
         <label class="intent" for="intent">
-          <span>What are you actually looking for?</span>
+          <span><span id="intentLabel">What are you actually looking for?</span> <kbd id="intentKey">/</kbd></span>
           <input id="intent" type="text" placeholder="One honest sentence..." autocomplete="off">
         </label>
 
@@ -58,6 +57,7 @@
           <div class="actions">
             <button id="laterBtn" type="button">Ask me in 10 min <kbd>L</kbd></button>
             <button id="backBtn" type="button" class="ghost">Go back <kbd>Esc</kbd></button>
+            <button id="burstBtn" type="button" class="ghost" hidden>More tabs for 30 min</button>
           </div>
         </div>
 

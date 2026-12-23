@@ -102,6 +102,8 @@ components:
 
 # Design System: DeepWork Tab
 
+> **Amendment, 2026-12-23: the shipped accent is forest green** (`--accent` #1b5e44 light, #6ee7b7 dark, in `shared/tokens.css`). Where this file or DESIGN_V2 says gold, Lumen or Steady Blue, the tokens win.
+
 > **Amendment, 2026-10-12: v2 tokens landed (DESIGN_V2 P0).** `shared/tokens.css` now follows `docs/DESIGN_V2.md` §8–9: Lumen gold accent (`--lumen`, `--lumen-ink` for text and focus), Graphite/Mist neutrals, Geist + Geist Mono, Instrument Serif italic for the user's words only. Where this file conflicts with DESIGN_V2, DESIGN_V2 wins. The old names (`--accent`, `--bg`, `--muted`…) are aliases until P3.
 
 > **Amendment, 2026-09-28: quiet & typographic.**

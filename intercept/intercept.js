@@ -1,5 +1,5 @@
 import { sessionState, formatRemaining } from '../lib/session.js';
-import { BURST_BREATH_SECONDS, breathe, canStartBurst, effectiveLiveCap, prepareBurst } from '../lib/burst.js';
+import { BURST_BREATH_SECONDS, MIN_BURST_REASON, breathe, canStartBurst, effectiveLiveCap, prepareBurst } from '../lib/burst.js';
 import { interceptsFor, rampDelayMs } from '../lib/ramp.js';
 import { isPro } from '../lib/entitlement.js';
 import { queueAfterAdd, titleFor } from '../lib/queue.js';
@@ -7,7 +7,7 @@ import { wrapFocus } from '../lib/focus.js';
 import { RULE_DEFAULTS, countedTabs, windowQueryFor } from '../lib/rules.js';
 import { FEELINGS, REOFFER_MS, reofferDue } from '../lib/habit.js';
 import { cleanThing } from '../lib/ritual.js';
-import { evaluateInterceptState, isHttpTarget } from '../lib/intercept.js';
+import { evaluateInterceptState, isHttpTarget, typedTarget } from '../lib/intercept.js';
 import { lensSvg } from '../shared/lens.js';
 import { domainOf, createFaviconNode } from '../shared/favicon.js';
 import { syncVaultNow } from '../shared/vault-sync.js';
@@ -20,7 +20,6 @@ const hasTarget = isHttpTarget(target);
 
 const HEADLINES = [
   'Pause before the next tab.',
-  'One more tab will not help.',
   'Pause. What were you doing?',
   'This is the moment that matters.',
   'Is this the thing?',
@@ -74,14 +73,17 @@ async function logEvent(eventType, domain = '', value = '') {
 let me = null;
 let session = null;
 let cancelBreath = null;
+let burstAsked = false;
 
 async function init() {
   document.documentElement.dataset.phase = dayPhase();
   $('headline').textContent = pickHeadline();
+  // A tab opened in the background is not a pause until someone sees it.
+  if (document.hidden) await new Promise((seen) => document.addEventListener('visibilitychange', seen, { once: true }));
 
-  const [{ cap, reason, enabled, oneThing }, { session: storedSession = null, burst: storedBurst = null }] = await Promise.all([
+  const [{ cap, reason, enabled, oneThing }, { session: storedSession = null, burst: storedBurst = null, capCeiling: ceiling = null }] = await Promise.all([
     chrome.storage.local.get({ cap: 7, reason: '', enabled: true, oneThing: null }),
-    chrome.storage.local.get(['session', 'burst'])
+    chrome.storage.local.get(['session', 'burst', 'capCeiling'])
   ]);
   session = storedSession;
   const { active, remainingMs } = sessionState(session);
@@ -96,7 +98,7 @@ async function init() {
     fromNewTab,
     liveCap
   });
-  $('burstBtn').hidden = !canStartBurst({ burst: storedBurst, session, baseCap: cap, open: decision.openCount }).ok;
+  $('burstBtn').hidden = !canStartBurst({ burst: storedBurst, session, baseCap: cap, open: decision.openCount, ceiling }).ok;
   liveCapShown = liveCap;
   if (active) sessionLine = `focus session - ${formatRemaining(remainingMs)} left`;
   renderMeta(decision.openCount);
@@ -124,8 +126,15 @@ async function init() {
     $('feel').hidden = true;
     $('moreBtn').hidden = true;
     $('more').hidden = false;
-    $('closeBtn').classList.add('primary');
-    $('whereto').textContent = 'Close one tab and you are through. Its address is saved safely to your shelf.';
+    if (fromNewTab) {
+      $('intentLabel').textContent = 'What did you come to look up?';
+      $('intent').placeholder = 'Type it or paste a link, then press Enter';
+      $('whereto').textContent = 'Enter shelves it for later. Close one tab and you are through.';
+    } else {
+      $('intentKey').hidden = true;
+      $('closeBtn').classList.add('primary');
+      $('whereto').textContent = 'Close one tab and you are through. Its address is saved safely to your shelf.';
+    }
     $('whereto').hidden = false;
   }
 
@@ -140,7 +149,8 @@ async function init() {
   showReoffer();
   if (hasTarget) showLastReason();
   rampPending = armRamp(weekLog);
-  if (hasTarget) $('intent').focus();
+  if (hasTarget) $('queueBtn').focus();
+  else if (fromNewTab) $('intent').focus();
 }
 
 async function armRamp(weekLog) {
@@ -165,6 +175,7 @@ async function armRamp(weekLog) {
     $('actions').classList.remove('held');
     btn.disabled = false;
     queueArmed = true;
+    if (document.activeElement === document.body || document.activeElement === btn) btn.focus();
     announce('Shelve button ready');
   };
   const onVisible = () => {
@@ -243,7 +254,7 @@ async function logIntent() {
   $('intent').value = '';
 }
 
-async function enqueue(url, title = url, extra = {}) {
+async function enqueue(url, title = url, extra = {}, domain = domainOf(url)) {
   const { queue = [], snapshots = [], oneThing = null } = await chrome.storage.local.get({
     queue: [],
     snapshots: [],
@@ -253,7 +264,7 @@ async function enqueue(url, title = url, extra = {}) {
   if (next === queue) return;
   await chrome.storage.local.set({ queue: next });
   syncVaultNow({ queue: next, snapshots, oneThing }).catch(() => {});
-  logEvent('queue', domainOf(url));
+  if (next.length > queue.length) logEvent('queue', domain);
 }
 
 async function closeSelf() {
@@ -267,7 +278,9 @@ function passThrough(action = null) {
       ? { type: 'navigate', url: 'chrome://newtab/' }
       : { type: 'close' });
   if (next.type === 'navigate') {
-    location.replace(next.url);
+    // A page cannot navigate itself to chrome://; the tabs API can.
+    if (next.url.startsWith('chrome:')) chrome.tabs.update(me.id, { url: next.url });
+    else location.replace(next.url);
   } else {
     closeSelf();
   }
@@ -360,6 +373,21 @@ async function laterIt() {
   closeSelf();
 }
 
+async function shelveTyped() {
+  const typed = typedTarget($('intent').value);
+  if (acting || !typed) return;
+  acting = true;
+  stopBreath();
+  await enqueue(typed.url, typed.title, {}, '');
+  logEvent('outcome', '', 'queued');
+  announce('Saved to your shelf');
+  $('targetTitle').textContent = titleFor(typed.url, typed.title);
+  $('targetUrl').textContent = shortUrl(typed.url);
+  $('targetX').hidden = false;
+  await fileAway('Saved to your shelf', '- taking you back to your work');
+  closeSelf();
+}
+
 async function goBack() {
   if (acting) return;
   stopBreath();
@@ -368,9 +396,9 @@ async function goBack() {
   await logIntent();
   logEvent('outcome', '', 'back');
   if (hasTarget) {
-    await enqueue(target, targetTitleParam || target, note ? { note } : {});
-    announce('Saved to your shelf, just in case');
-    await fileAway('Saved, just in case', '- waiting on your shelf');
+    await enqueue(target, targetTitleParam || target, { bucket: 'someday', ...(note ? { note } : {}) });
+    announce('Kept in Someday, just in case');
+    await fileAway('Saved, just in case', '- kept in Someday, not on your list for today');
     closeSelf();
   } else {
     closeSelf();
@@ -497,9 +525,9 @@ $('backBtn').addEventListener('click', goBack);
 $('laterBtn').addEventListener('click', laterIt);
 $('closeBtn').addEventListener('click', showTabs);
 async function readyBurst(reason) {
-  const { cap, session: latestSession, burst } = await chrome.storage.local.get({ cap: 7, session: null, burst: null });
+  const { cap, session: latestSession, burst, capCeiling: ceiling } = await chrome.storage.local.get({ cap: 7, session: null, burst: null, capCeiling: null });
   const open = (await countableTabs()).filter((t) => t.id !== me.id).length;
-  return prepareBurst({ reason, burst, session: latestSession, baseCap: cap, open });
+  return prepareBurst({ reason, burst, session: latestSession, baseCap: cap, open, ceiling });
 }
 
 function burstNote(text) {
@@ -511,9 +539,9 @@ function stopBreath() {
   if (!cancelBreath) return false;
   cancelBreath();
   cancelBreath = null;
-  $('burstBtn').textContent = '30m Research Burst';
+  $('burstBtn').textContent = 'More tabs for 30 min';
   burstNote('');
-  announce('Research Burst cancelled');
+  announce('Extra tabs cancelled');
   return true;
 }
 
@@ -523,14 +551,14 @@ async function openBurst(reason) {
   const ready = await readyBurst(reason);
   if (acting) return;
   if (!ready.ok) {
-    $('burstBtn').textContent = '30m Research Burst';
+    $('burstBtn').textContent = 'More tabs for 30 min';
     burstNote(ready.error);
     announce(ready.error);
     return;
   }
   acting = true;
   await chrome.storage.local.set({ burst: ready.burst });
-  announce(`Research Burst active for 30 minutes at cap ${ready.burst.cap}`);
+  announce(`Extra tabs for 30 minutes: cap ${ready.burst.cap}`);
   passThrough();
 }
 
@@ -540,16 +568,17 @@ $('burstBtn').addEventListener('click', async () => {
   const ready = await readyBurst(reason);
   if (acting || cancelBreath) return;
   if (!ready.ok) {
+    burstAsked = reason.length < MIN_BURST_REASON;
     burstNote(ready.error);
     announce(ready.error);
     $('intent').focus();
     return;
   }
-  $('burstBtn').textContent = 'Cancel burst';
-  announce(`Breathe. The burst opens in ${BURST_BREATH_SECONDS} seconds. Escape cancels.`);
+  $('burstBtn').textContent = 'Cancel';
+  announce(`Breathe. The extra tabs open in ${BURST_BREATH_SECONDS} seconds. Escape cancels.`);
   cancelBreath = breathe(
     BURST_BREATH_SECONDS,
-    (left) => burstNote(`Breathe. The burst opens in ${left}s. Esc cancels.`),
+    (left) => burstNote(`Breathe. The extra tabs open in ${left}s. Esc cancels.`),
     () => openBurst(reason)
   );
 });
@@ -578,6 +607,7 @@ document.addEventListener('keydown', (e) => {
   const typing = e.target === $('intent');
   if (e.key === 'Escape') {
     if (typing) {
+      burstAsked = false;
       $('intent').blur();
     } else if (listShown) {
       hideTabs();
@@ -587,7 +617,18 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (typing) {
-    if (e.key === 'Enter' && hasTarget) queueIt();
+    if (e.key === 'Enter' && !cancelBreath) {
+      if (burstAsked) {
+        burstAsked = false;
+        $('burstBtn').click();
+      } else if (hasTarget) queueIt();
+      else if (fromNewTab) shelveTyped();
+    }
+    return;
+  }
+  if (e.key === '/') {
+    e.preventDefault();
+    $('intent').focus();
     return;
   }
   if (e.key === 'Enter') {

@@ -15,11 +15,13 @@
   <main>
     <article class="legal">
       <h1>Privacy policy</h1>
-      <p class="tag">Last updated 2026-12-22</p>
+      <p class="tag">Last updated 2026-12-23</p>
 
       <p>No browsing history leaves your machine. DeepWork Tab reads your open tabs, shelf notes, snapshots, and trigger insights locally using Chrome's <code>storage.local</code>. Tab titles, URLs, and anything you type stay strictly on your device.</p>
 
-      <p>At setup the extension asks whether it may send one anonymous daily ping so we can measure Day 14 retention. If you say no, it makes zero network requests. If you say yes, it sends a random install ID and the current date to our Cloudflare Worker stored in Cloudflare D1. Turning it off in Settings asks the server to delete that ID and generates a fresh local ID.</p>
+      <p>At setup the extension asks whether it may send one anonymous daily ping so we can measure Day 14 retention. If you say no, it sends us nothing. If you say yes, it sends a random install ID and the current date to our Cloudflare Worker stored in Cloudflare D1. Turning it off in Settings asks the server to delete that ID and generates a fresh local ID.</p>
+
+      <p>Text you type on a blank tab's pause page can be shelved as an address or a Google search link. It goes nowhere until you open it. The only other requests the extension causes are ones you set up yourself (the accountability webhook below) and the short page on our site that opens if you uninstall.</p>
 
       <p>Permissions the extension requests and why:</p>
       <ul>
@@ -28,7 +30,7 @@
         <li><strong>alarms</strong> - time the opt-in daily heartbeat, morning and evening rituals, 30-minute Research Burst expiry, and snooze reminders.</li>
         <li><strong>favicon</strong> - display Chrome's locally cached site icons on the intercept and shelf with zero external requests.</li>
         <li><strong>scripting</strong> - enable optional Pro feed filters on YouTube, X, Reddit, or LinkedIn only after you grant explicit per-site permission.</li>
-        <li><strong>host permissions</strong> - contact only our anonymous heartbeat endpoint when opted in. Optional permissions for YouTube, X, Reddit, LinkedIn, Slack focus status, and Slack or Discord accountability webhooks are never requested at install.</li>
+        <li><strong>host permissions</strong> - contact only our anonymous heartbeat endpoint when opted in. Optional permissions for YouTube, X, Reddit, LinkedIn, and Slack or Discord accountability webhooks are never requested at install.</li>
       </ul>
 
       <p><strong>Local Markdown Vault</strong> writes directly to a file you choose on your computer using the browser File System Access API. No file contents pass through our servers.</p>

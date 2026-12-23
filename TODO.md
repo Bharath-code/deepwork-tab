@@ -2,6 +2,70 @@
 
 *Synced 2026-10-12 with `docs/MASTER_PLAN.md` §8, `docs/DESIGN_V2.md` §16 and the licensing plan. Launch target: Mon Nov 2 (HN), Tue Nov 3 (PH).*
 
+## Launch cleanup (2026-12-23, branch `feat/launch-cleanup`)
+
+From the product teardown. One commit per group, so any group can be reverted.
+
+### T1. Remove Teams (NEVER BUILD)
+- [x] AC: no team report sender, Worker team route, team table, `teamId` policy, team checkout link or team copy
+- [x] AC: an already issued `team` licence still unlocks Pro
+- [x] AC: the Worker and extension licence public keys are still tested as equal
+
+### T2. Remove the pasted Slack token
+- [x] AC: no Slack status feature and no `slack.com` host permission; the webhook pact still works
+- [x] AC: a stored token is deleted on update
+
+### T3. Remove "reclaimed" minutes
+- [x] AC: popup, weekly card, site and listing show held pauses only, never estimated time
+
+### T4. The shelf never loses anything
+- [x] AC: shelving past 500 keeps every item
+- [x] AC: shelving a page already on the shelf updates its note and reminder, and never erases a note
+- [x] AC: saving a 13th snapshot drops none
+
+### T5. Honest weekly numbers
+- [x] AC: shelf rate counts shelved pauses only and never passes 100%
+- [x] AC: a tab closed or saved by hand is never the "top distraction"
+
+### T6. Deleting the usage ID really deletes it
+- [x] AC: an ID stays queued for deletion until the server answers with success
+
+### T7. No silent way around the cap
+- [x] AC: only 3 pinned tabs are free; exempt sites use no slot
+- [x] AC: "close one to open this" lists only tabs that free a slot
+- [x] AC: a Research Burst cannot exceed a company-enforced cap
+
+### T8. The pause never breaks sign-in, restore or background tabs
+- [x] AC: popup windows are never redirected
+- [ ] AC: tabs restored at browser start are never redirected (grace window checked in a browser; a real quit-and-reopen is on `docs/RELEASE_CHECKLIST.md`)
+- [x] AC: a pause is logged only once it is on screen
+
+### T9. Pause page works by keyboard and on a blank tab
+- [x] AC: with a link, `Q`, `C`, `M` and `Enter` act at once; `/` moves to the text box
+- [x] AC: on a blank tab, typed text or an address can be shelved with `Enter`
+- [x] AC: "Go back" keeps the page without adding it to Today
+- [x] AC: two main actions; Burst sits under More
+
+### T10. Calmer surfaces
+- [x] AC: snapshots, export and advanced settings sit behind a disclosure; nothing is deleted
+- [x] AC: one share button; plain labels for Burst and feed hiding
+- [x] AC: setup is four steps and still asks about the usage ping
+
+### T11. One price and true claims
+- [x] AC: site, listing, `PRICING.md` and comparison pages all say $39 once
+- [x] AC: privacy page, permissions doc and listing match the code; `DESIGN.md` names the shipped accent
+- [x] AC: a manual release checklist exists
+
+### Deferred, and why
+- Day-14 "how would you feel without it" question: needs a place to send answers.
+- Shelved items later reopened: add with the day-14 reading.
+- Kill-line denominator (installs or opted-in installs): founder's definition.
+- Re-shooting store screenshots: after this UI settles. **The current ones are out of date.**
+
+### Founder only
+- Domain, real checkout, Worker and site deploy, `dist/` zip rebuild and store submission
+- Ten-person sideload, Show HN post in your own voice
+
 ## Now (2026-10-12)
 
 - [x] Chrome developer account paid ($5)

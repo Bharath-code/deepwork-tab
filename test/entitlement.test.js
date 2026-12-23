@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { webcrypto as crypto } from 'node:crypto';
-import { verifyWith, extractLicenseKey, isPro, getEntitlement, clearEntitlementCache } from '../lib/entitlement.js';
+import { PUBLIC_KEY_JWK, verifyWith, extractLicenseKey, isPro, getEntitlement, clearEntitlementCache } from '../lib/entitlement.js';
+import { DEFAULT_PUBLIC_KEY_JWK } from '../heartbeat/src/license-mint.js';
 
 const ALG = { name: 'ECDSA', namedCurve: 'P-256' };
 const SIG = { name: 'ECDSA', hash: 'SHA-256' };
@@ -38,6 +39,10 @@ test('accepts a legacy signed key (e + t) as lifetime', async () => {
     plan: 'lifetime',
     exp: null
   });
+});
+
+test('the worker mints for the same public key the extension verifies', () => {
+  assert.deepEqual(DEFAULT_PUBLIC_KEY_JWK, PUBLIC_KEY_JWK);
 });
 
 test('accepts annual and team keys before expiry and rejects after expiry', async () => {

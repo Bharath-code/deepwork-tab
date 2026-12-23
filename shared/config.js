@@ -20,4 +20,3 @@ export const RECEIPT_SHARE_URL = `${SITE_ORIGIN}/?ref=receipt`;
  */
 export const DODO_CHECKOUT_LIFETIME = `${SITE_ORIGIN}/#notify`;
 export const DODO_CHECKOUT_ANNUAL = `${SITE_ORIGIN}/#notify`;
-export const DODO_CHECKOUT_TEAM = `${SITE_ORIGIN}/#notify`;

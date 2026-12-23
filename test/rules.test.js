@@ -84,3 +84,10 @@ test('loosening needs the gate, tightening schedule does not', () => {
   assert.ok(rulesLoosen(on, { ...on, schedule: { ...on.schedule, start: '10:00', end: '16:00' } }, monNoon));
   assert.ok(rulesLoosen(on, { ...on, schedule: { ...on.schedule, start: '13:00', end: '22:00' } }, monNoon));
 });
+
+test('only three pinned tabs are free, and exempt sites do not use up those slots', () => {
+  const pinned = (host) => ({ pinned: true, url: `https://${host}.example` });
+  const tabs = [pinned('mail'), pinned('a'), pinned('b'), pinned('c'), pinned('d')];
+  assert.deepEqual(countedTabs(tabs, { exemptDomains: ['mail.example'] }).map((t) => t.url), ['https://d.example']);
+  assert.equal(countedTabs(tabs).length, 2);
+});

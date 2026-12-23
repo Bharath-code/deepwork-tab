@@ -137,7 +137,6 @@ h2 {
   top: var(--s4);
 }
 
-
 /* Sticky Studio Navigation */
 
 .site-header {
@@ -222,7 +221,6 @@ h2 {
   font-size: var(--t-micro);
 }
 
-
 /* Page Frame */
 
 main > section,
@@ -246,7 +244,6 @@ main > .bleed {
   margin-inline: auto;
   padding-inline: max(clamp(var(--s4), 4vw, var(--s7)), env(safe-area-inset-left)) max(clamp(var(--s4), 4vw, var(--s7)), env(safe-area-inset-right));
 }
-
 
 /* Buttons */
 
@@ -314,7 +311,6 @@ main > .bleed {
       box-shadow var(--t-quick) var(--ease-out);
   }
 }
-
 
 /* Hero: Asymmetric Studio Split */
 
@@ -400,7 +396,6 @@ main > .bleed {
   max-width: 42ch;
   line-height: 1.5;
 }
-
 
 /* Live Hero Intercept Card (Warm Daylight Studio) */
 
@@ -642,7 +637,6 @@ figcaption {
   text-align: center;
 }
 
-
 /* Live Demo States */
 
 .is-live .i-btn,
@@ -787,7 +781,6 @@ figcaption {
   }
 }
 
-
 /* Editorial Rail Sections */
 
 .rail-grid,
@@ -851,7 +844,6 @@ figcaption {
   color: var(--muted);
   max-width: 54ch;
 }
-
 
 /* Problem Band (Warm Deep Pine Contrast) */
 
@@ -947,7 +939,6 @@ figcaption {
   }
 }
 
-
 /* Interactive 5-Screen Product Gallery */
 
 .gallery {
@@ -1018,7 +1009,6 @@ figcaption {
   color: var(--muted);
   max-width: 60ch;
 }
-
 
 /* Asymmetric Friction Split + Research Burst Strip */
 
@@ -1140,7 +1130,6 @@ figcaption {
   line-height: 1.6;
 }
 
-
 /* Reason Recall Quote */
 
 .band-quote blockquote {
@@ -1188,7 +1177,6 @@ figcaption {
   max-width: 54ch;
   line-height: 1.65;
 }
-
 
 /* Editorial Ledger List (Stored Value / Retention) */
 
@@ -1276,7 +1264,6 @@ figcaption {
   color: var(--muted);
   line-height: 1.55;
 }
-
 
 /* Pricing Tiers */
 
@@ -1393,49 +1380,6 @@ figcaption {
   line-height: 1.55;
 }
 
-.team-banner {
-  margin-top: var(--s4);
-  max-width: 54rem;
-  padding: var(--s5);
-  border: 1px solid transparent;
-  border-radius: var(--r-lg);
-  background: var(--raised);
-  box-shadow: var(--shadow-tile);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s4);
-}
-
-.team-copy {
-  flex: 1 1 16rem;
-  min-width: 0;
-}
-
-.team-copy h3 {
-  margin-top: 4px;
-  font-size: 1.1875rem;
-  font-weight: 600;
-}
-
-.team-copy p:last-child {
-  margin-top: 6px;
-  font-size: var(--t-small);
-  color: var(--muted);
-  max-width: 56ch;
-}
-
-.team-copy code {
-  font: 500 0.85em var(--mono);
-  color: var(--accent-ink);
-}
-
-.team-cta {
-  flex-shrink: 0;
-}
-
-
 /* FAQ (Native Disclosure) */
 
 .faq {
@@ -1505,7 +1449,6 @@ figcaption {
   }
 }
 
-
 /* Permissions List */
 
 .perms {
@@ -1549,7 +1492,6 @@ figcaption {
   font-size: var(--t-small);
   color: var(--muted);
 }
-
 
 /* Email Capture (Zero-Shift Button Labels) */
 
@@ -1608,7 +1550,6 @@ figcaption {
   min-height: 1.4em;
 }
 
-
 /* Closing Band */
 
 .close {
@@ -1633,7 +1574,6 @@ figcaption {
   color: var(--band-muted);
   margin-inline: auto;
 }
-
 
 /* Footer */
 
@@ -1673,7 +1613,6 @@ footer a {
   opacity: 0.45;
   margin-inline: 4px;
 }
-
 
 /* Prose & Legal Subpages (privacy.html, uninstall.html, SEO guides) */
 
@@ -1792,7 +1731,6 @@ footer a {
   color: var(--muted);
 }
 
-
 /* Forced Colors Parity */
 
 @media (forced-colors: active) {
@@ -1800,7 +1738,6 @@ footer a {
   .card,
   .tier,
   .shot-stage,
-  .team-banner,
   .burst-banner,
   .compare-item,
   .prose-cta,

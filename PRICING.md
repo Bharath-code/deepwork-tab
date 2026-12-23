@@ -13,7 +13,7 @@ Selling **kept commitments**, not tab management (tab management is free everywh
 | Freedom | $8.99/mo, $39.99/yr, $99.50 lifetime |
 | Cold Turkey | $39–45 one-time (sources disagree) |
 
-Price between one sec and Freedom.
+Price with the one-time tools: at Cold Turkey Pro's $39, under Freedom lifetime.
 
 Public invoices re-checked 2026-09-05 (`RESEARCH.md`): one sec Pro $19.99/yr, Freedom Premium $39.99/yr, Cold Turkey Pro $39 one-time. Re-checked 2026-09-26: Freedom lifetime $99.50 ([productivitystack.io](https://productivitystack.io/tools/freedom/)); Cold Turkey Pro $39–45 one-time (vendor page shows no price; [makerstack.co](https://makerstack.co/reviews/cold-turkey-blocker-review/) and others disagree). $29/yr remains in the friction/commitment band — only if buyers experience this as a commitment device, not a tab manager (OneTab is free at 2M users).
 
@@ -26,10 +26,8 @@ Public invoices re-checked 2026-09-05 (`RESEARCH.md`): one sec Pro $19.99/yr, Fr
 
 ## Price points
 
-- **$29/year** headline (≈$2.40/mo, under subscription-resentment threshold; annual matches the habit arc, near-zero churn ops for a solo maintainer)
-- **$59 lifetime** as anchor/second option (decoy effect; captures subscription-fatigued buyers; ~zero marginal cost)
-- **No monthly at launch** — add only if the $29 page shows abandonment
-- First 50 customers: visible founding price **$19/yr → $29**, grandfathered
+- **$39 once** for Pro. One price, no subscription, no launch or founding tier. Proposed 2026-12-23, pending founder confirmation; replaces the earlier $29/yr and $59 lifetime plan.
+- Anyone who reserved at the old $19/yr founding price was promised it for as long as they keep it; honour those by hand.
 
 ## Sequencing
 
@@ -39,9 +37,9 @@ Public invoices re-checked 2026-09-05 (`RESEARCH.md`): one sec Pro $19.99/yr, Fr
 
 ## Pricing page
 
-- Two columns (Free vs Pro), Pro highlighted; lifetime as a text link under the Pro button, not a third column
+- Two columns (Free vs Pro), Pro highlighted
 - Pro column leads with outcome ("Break the YouTube spiral"), not features
-- FAQ: what stays free forever · 14-day no-questions refund · why not monthly
+- FAQ: what stays free forever · 14-day no-questions refund · why not a subscription
 
 ## Skip
 

@@ -34,16 +34,3 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 
 CREATE INDEX IF NOT EXISTS idx_orders_email ON orders(email);
-
--- Privacy-first k>=5 B2B Team Weekly Focus ROI (strictly numeric, zero URLs/PII)
-CREATE TABLE IF NOT EXISTS team_weekly (
-  team_id TEXT NOT NULL,
-  week TEXT NOT NULL,
-  member_hash TEXT NOT NULL,
-  held_count INTEGER NOT NULL,
-  reclaimed_mins INTEGER NOT NULL,
-  updated_at TEXT NOT NULL,
-  PRIMARY KEY (team_id, week, member_hash)
-);
-
-CREATE INDEX IF NOT EXISTS idx_team_weekly_lookup ON team_weekly(team_id, week);

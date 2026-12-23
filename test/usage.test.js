@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { heldMoments, rollup, eventKey, shouldPing } from '../lib/usage.js';
+import { heldMoments, rollup, eventKey, shouldPing, forgottenIds } from '../lib/usage.js';
 
 const MIN = 60000;
 const T = new Date(2026, 10, 10, 10, 0, 0).getTime();
@@ -49,4 +49,12 @@ test('no ping without a yes', () => {
   assert.equal(shouldPing(base, '2026-11-10'), false);
   assert.equal(shouldPing({ ...base, telemetry: 'yes' }, '2026-11-09'), false);
   assert.equal(shouldPing({ telemetry: 'yes' }, '2026-11-10'), false);
+});
+
+test('an id counts as forgotten only when the server answers success', async () => {
+  const send = async (id) => {
+    if (id === 'offline') throw new Error('no network');
+    return { ok: id === 'gone' };
+  };
+  assert.deepEqual(await forgottenIds(['gone', 'server-error', 'offline'], send), ['gone']);
 });

@@ -38,17 +38,6 @@ main {
   font-weight: 500;
 }
 
-.burst-pill {
-  min-height: 32px;
-  padding: 0 var(--s3);
-  border-radius: var(--r-pill);
-  background: var(--ochre-soft);
-  color: var(--ochre);
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  box-shadow: none;
-  border: 1px solid color-mix(in srgb, var(--ochre) 28%, transparent);
-}
 
 #lens { display: inline-flex; }
 

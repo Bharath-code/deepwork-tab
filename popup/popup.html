@@ -24,8 +24,8 @@
   <main>
   <div class="lens-bar" role="group" aria-label="Focus mode">
     <button id="lensFlow" type="button" class="lens-pill">Flow</button>
-    <button id="lensBurst" type="button" class="lens-pill">30m Burst</button>
-    <button id="lensEndBurst" type="button" class="lens-pill active-burst" hidden>End Burst</button>
+    <button id="lensBurst" type="button" class="lens-pill">More tabs for 30 min</button>
+    <button id="lensEndBurst" type="button" class="lens-pill active-burst" hidden>Back to my limit</button>
     <button id="sessionStart" type="button" class="lens-pill" hidden>Focus Sprint</button>
   </div>
   <form id="burstForm" class="burst-form" hidden>
@@ -56,7 +56,6 @@
       <button type="button" role="tab" data-bucket="someday" aria-selected="false" tabindex="-1">Someday</button>
       <button type="button" role="tab" data-bucket="all" aria-selected="false" tabindex="-1">All</button>
     </div>
-    <p id="queueWarn" class="reoffer" hidden>Shelf is nearing capacity. Export or sync to your local Markdown vault so nothing is ever lost.</p>
     <button id="frogBtn" type="button" class="ghost frog" hidden></button>
     <ul id="queue"></ul>
     <div id="swap" hidden>
@@ -66,6 +65,8 @@
       <button id="swapCancel" type="button" class="ghost">Cancel</button>
     </div>
     <p id="empty" class="empty" hidden>Nothing shelved here. Good sign.</p>
+    <details class="fold">
+    <summary>Export and snapshots</summary>
     <div class="shelf-foot">
       <button id="exportBtn" type="button" class="ghost export-btn" hidden>
         <span class="btn-label-stack">
@@ -81,6 +82,7 @@
       </div>
       <ul id="snapList" class="snap-list"></ul>
     </div>
+    </details>
     <div id="undoBar" class="undo" hidden>
       <span>Removed from shelf</span>
       <button id="undoBtn" type="button" class="ghost">Undo <kbd>Z</kbd></button>
@@ -91,15 +93,15 @@
   <section id="receipt" class="ledger" hidden>
     <div class="section-head">
       <h2>This week</h2>
-      <span id="shareRow" class="share" hidden>
+      <details id="shareRow" class="share" hidden>
+        <summary class="peer-btn">Share</summary>
         <button id="shareBtn" type="button" class="peer-btn">Copy</button>
         <button id="shareImg" type="button" class="peer-btn">Image</button>
         <a id="shareX" class="peer-btn" href="#" target="_blank" rel="noopener">Post on X</a>
-      </span>
+      </details>
     </div>
     <dl class="numerals">
       <div id="rHeldCell"><dt>held</dt><dd class="num"><span id="rHeld">0</span> <span class="of">of <span id="rIntercepts">0</span></span></dd></div>
-      <div><dt>reclaimed</dt><dd id="rReclaimed" class="num">0m</dd></div>
       <div id="rStreakCell" hidden><dt>days</dt><dd id="rStreak" class="num">0</dd></div>
     </dl>
     <p id="rInsightRow" class="insight" hidden></p>
