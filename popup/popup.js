@@ -11,7 +11,7 @@ import {
   snapshotsAfterSave
 } from '../lib/queue.js';
 import { sessionState, formatRemaining } from '../lib/session.js';
-import { burstState, canStartBurst, createBurst, effectiveLiveCap } from '../lib/burst.js';
+import { BURST_BREATH_SECONDS, breathe, burstState, canStartBurst, effectiveLiveCap, prepareBurst } from '../lib/burst.js';
 import { reclaimedFocus, detectPeakInsight } from '../lib/insights.js';
 import { RULE_DEFAULTS, countedTabs, windowQueryFor, inWorkHours } from '../lib/rules.js';
 import { streakDays, missedYesterday, phase, topFeeling, reofferDue, frogCollapsed, isStale } from '../lib/habit.js';
@@ -134,7 +134,7 @@ async function render() {
   $('lensBurst').hidden = bState.active;
   $('lensEndBurst').hidden = !bState.active;
   $('sessionStart').hidden = !pro || active;
-  $('burstHint').hidden = true;
+  if (!cancelBreath) $('burstHint').hidden = true;
 
   const offHours = !active && !inWorkHours(rules.schedule);
   renderHeader(tabs.length, liveCap, {
@@ -483,6 +483,12 @@ async function openSnoozeMenu(i, row, anchor) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (!$('burstForm').hidden) {
+    e.preventDefault();
+    closeBurstForm();
+    $('lensBurst').focus();
+    return;
+  }
   if (!$('swap').hidden) {
     hideSwap();
     render();
@@ -636,19 +642,79 @@ $('gtdTabs').addEventListener('keydown', (e) => {
   }
 });
 
-$('lensBurst').addEventListener('click', async () => {
-  const { cap = 7, session = null, burst = null } = await chrome.storage.local.get(['cap', 'session', 'burst']);
-  const check = canStartBurst({ burst, session, baseCap: cap });
-  if (!check.ok) {
-    $('burstHint').textContent = check.reason;
-    $('burstHint').hidden = false;
+let cancelBreath = null;
+
+function burstHint(text) {
+  $('burstHint').textContent = text;
+  $('burstHint').hidden = !text;
+}
+
+async function burstContext() {
+  const [{ cap, session, burst }, rules] = await Promise.all([
+    chrome.storage.local.get({ cap: 7, session: null, burst: null }),
+    chrome.storage.local.get(RULE_DEFAULTS)
+  ]);
+  const open = countedTabs(await chrome.tabs.query(windowQueryFor(rules)), rules).length;
+  return { baseCap: cap, session, burst, open };
+}
+
+function closeBurstForm() {
+  cancelBreath?.();
+  cancelBreath = null;
+  $('burstForm').hidden = true;
+  $('burstReason').value = '';
+  $('burstReason').readOnly = false;
+  $('burstGo').disabled = false;
+  burstHint('');
+}
+
+async function openBurst(reason) {
+  const ready = prepareBurst({ reason, ...(await burstContext()) });
+  closeBurstForm();
+  if (!ready.ok) {
+    burstHint(ready.error);
     return;
   }
-  const created = createBurst({ reason: 'Popup research burst' });
-  if (created.ok) {
-    await chrome.storage.local.set({ burst: created.burst });
-    render();
+  await chrome.storage.local.set({ burst: ready.burst });
+  $('status').textContent = `Research Burst active for 30 minutes at cap ${ready.burst.cap}`;
+  render();
+}
+
+$('lensBurst').addEventListener('click', async () => {
+  const check = canStartBurst(await burstContext());
+  if (!check.ok) {
+    burstHint(check.reason);
+    return;
   }
+  $('burstForm').hidden = false;
+  $('burstReason').focus();
+});
+
+$('burstForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (cancelBreath) return;
+  const reason = $('burstReason').value;
+  const ready = prepareBurst({ reason, ...(await burstContext()) });
+  if (!ready.ok) {
+    burstHint(ready.error);
+    $('status').textContent = ready.error;
+    return;
+  }
+  if (cancelBreath) return;
+  $('burstReason').readOnly = true;
+  $('burstGo').disabled = true;
+  $('burstCancel').focus();
+  $('status').textContent = `Breathe. The burst opens in ${BURST_BREATH_SECONDS} seconds. Keep this open.`;
+  cancelBreath = breathe(
+    BURST_BREATH_SECONDS,
+    (left) => burstHint(`Breathe. The burst opens in ${left}s. Keep this open.`),
+    () => openBurst(reason)
+  );
+});
+
+$('burstCancel').addEventListener('click', () => {
+  closeBurstForm();
+  $('lensBurst').focus();
 });
 
 $('lensEndBurst').addEventListener('click', async () => {

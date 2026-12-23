@@ -99,6 +99,29 @@ button.icon {
   border: 1px solid color-mix(in srgb, var(--ochre) 30%, transparent);
 }
 
+.burst-form:not([hidden]) {
+  margin-top: var(--s2);
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-caption);
+}
+
+.burst-form input {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--separator);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.burst-form div {
+  display: flex;
+  gap: 6px;
+}
+
 .gtd-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

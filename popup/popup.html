@@ -28,6 +28,14 @@
     <button id="lensEndBurst" type="button" class="lens-pill active-burst" hidden>End Burst</button>
     <button id="sessionStart" type="button" class="lens-pill" hidden>Focus Sprint</button>
   </div>
+  <form id="burstForm" class="burst-form" hidden>
+    <label for="burstReason">What needs the extra tabs?</label>
+    <input id="burstReason" type="text" maxlength="120" autocomplete="off">
+    <div>
+      <button id="burstGo" type="submit" class="lens-pill">Start after 15s</button>
+      <button id="burstCancel" type="button" class="ghost">Cancel</button>
+    </div>
+  </form>
   <p id="burstHint" class="reoffer" hidden></p>
 
   <p class="one-thing" id="oneThing" hidden>

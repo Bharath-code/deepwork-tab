@@ -83,7 +83,7 @@ The complete core habit is free, permanently:
 
   · Hard tab cap, enforced across all windows (new windows don't bypass it)
   · Calm full-page intercept with the "what am I actually looking for?" box
-  · 30-minute Research Burst valve (lifts cap up to 15 tabs, automatic snapback)
+  · 30-minute Research Burst valve (5 extra tabs after a 15-second breath, twice a day, automatic snapback)
   · 60-second Breath Minute delay gate showing your own words
   · GTD Shelf (Today / Snoozed / Someday) with one-click restore, undo, and
     Project Snapshots

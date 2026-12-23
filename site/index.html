@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DeepWork Tab - Chrome Tab Limit, Focus Mode &amp; Tab Shelf</title>
-  <meta name="description" content="Cap open tabs in Chrome with a calm pause, a 30-minute Research Burst up to 15 tabs, a Today/Snoozed/Someday shelf, and local Markdown vault sync.">
+  <meta name="description" content="Cap open tabs in Chrome with a calm pause, a 30-minute Research Burst for 5 extra tabs, a Today/Snoozed/Someday shelf, and local Markdown vault sync.">
   <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121413" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://deepwork-tab.kumarbharath63.workers.dev/">
@@ -80,7 +80,7 @@
       <p class="lede">
         DeepWork Tab caps how many Chrome tabs stay open at once. Reach past your limit and it
         pauses with one question, shelves the link with your note, or opens a 30-minute Research
-        Burst up to 15 tabs when you need the room.
+        Burst to 5 extra tabs when you need the room.
       </p>
 
       <div class="cta">
@@ -300,7 +300,7 @@
           <h3>Need extra tabs for a debugging sprint? Take a 30-minute Research Burst.</h3>
           <p>
             Strict blockers fail the first time an urgent outage demands 12 docs at once, so people uninstall them in frustration.
-            Research Burst lifts your cap to 15 tabs for 30 minutes (with a 2-hour cooldown) and snaps cleanly back to your limit when the timer ends.
+            Research Burst adds 5 tabs to your cap for 30 minutes (a reason, a 15-second breath, twice a day at most, 2 hours apart) and snaps cleanly back to your limit when the timer ends.
           </p>
         </div>
       </div>
@@ -394,7 +394,7 @@
           <ul>
             <li>Hard tab cap enforced across all Chrome windows</li>
             <li>Full-page intercept with reason recall and feeling tags</li>
-            <li>30-minute Research Burst valve (lifts cap up to 15 tabs)</li>
+            <li>30-minute Research Burst valve (5 extra tabs, twice a day)</li>
             <li>60-second Breath Minute delay gate</li>
             <li>Today, Snoozed, and Someday shelf plus Project Snapshots</li>
             <li>Zero-server local Markdown vault mirror for Obsidian</li>
@@ -451,7 +451,7 @@
       <div class="faq">
         <details>
           <summary>What if I need more tabs during a debugging sprint?</summary>
-          <p>Trigger a 30-minute Research Burst straight from the intercept screen. It lifts your cap up to 15 tabs for 30 minutes so you never feel forced to uninstall the extension during urgent work. When 30 minutes pass, your limit snaps back automatically.</p>
+          <p>Trigger a 30-minute Research Burst straight from the intercept screen. Type a reason, breathe for 15 seconds, and your cap goes up by 5 for 30 minutes, twice a day at most, so you never feel forced to uninstall the extension during urgent work. When 30 minutes pass, your limit snaps back automatically. Burst is offered while you are fewer than 5 tabs over your limit.</p>
         </details>
         <details>
           <summary>What if I need the tab I was about to open?</summary>
@@ -804,11 +804,11 @@
 
   function startBurst() {
     var said = input.value.trim() || 'Debugging webhook verification';
-    cap = 15;
+    cap = BASE_CAP + 5;
     syncCounts();
     resolve(
       'Cap lifted to ' + cap + ' for 30 minutes.',
-      'Finish your sprint without uninstalling. Your limit snaps cleanly back to ' + BASE_CAP + ' when the timer finishes.',
+      'In the extension you type a reason and breathe for 15 seconds first. Your limit snaps cleanly back to ' + BASE_CAP + ' when the timer finishes.',
       said,
       true
     );

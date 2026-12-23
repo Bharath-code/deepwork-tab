@@ -25,7 +25,7 @@ A focus mode for Chrome: hard tab cap, calm intercept, safe queue. Not a tab man
 - **No browsing data leaves the device.** No URLs, titles, domains or typed reasons in any request, log or error.
 - **Telemetry needs consent.** Only licensing calls are allowed without it. Analytics are aggregate-only, never a per-user row.
 - **A lapsed payment never deletes or locks data.** Export is never Pro-gated. Unlicensed Pro is absent, not teased. Never upsell on the intercept.
-- **Tightening is instant, loosening waits 60 seconds.** Closing must feel safe: no URL becomes unrecoverable.
+- **Tightening is instant, loosening waits 60 seconds.** The one exception is Research Burst: a typed reason and a 15-second wait buy 5 extra tabs for 30 minutes, at most twice a day and 2 hours apart (`lib/burst.js`). Closing must feel safe: no URL becomes unrecoverable.
 - Code style: no explanatory comments. A `ponytail:` comment marks a deliberate simplification and names its ceiling.
 - Copy: calm, honest, firm. No guilt, no engagement mechanics, no medical claims.
 - Accessibility: WCAG 2.1 AA, 24px+ targets, visible focus, reduced-motion support.
@@ -48,4 +48,4 @@ A focus mode for Chrome: hard tab cap, calm intercept, safe queue. Not a tab man
 ## Key metrics
 
 - **Kill line:** 30 days after a public listing, D14 actives ≥ 10% of installs aged ≥ 14 days, or maintenance mode.
-- **North star:** held moments per weekly active user. A held moment is an intercept not followed by loosening the cap (raise, disable or new exemption via the delay gate) within 10 minutes (`docs/STRATEGY.md` §3).
+- **North star:** held moments per weekly active user. A held moment is an intercept not followed by loosening the cap (raise, disable or new exemption via the delay gate, or starting a Research Burst) within 10 minutes (`docs/STRATEGY.md` §3).
