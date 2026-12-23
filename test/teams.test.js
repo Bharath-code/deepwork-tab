@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { K_ANON_MIN, validateTeamReport, recordTeamWeekly, computeTeamRoi } from '../heartbeat/src/teams.js';
+import worker from '../heartbeat/src/worker.js';
+import { mintLicenseKey, DEFAULT_PUBLIC_KEY_JWK } from '../heartbeat/src/license-mint.js';
+import { PUBLIC_KEY_JWK } from '../lib/entitlement.js';
 
 function fakeTeamD1() {
   const rows = new Map();
@@ -90,4 +93,83 @@ test('computeTeamRoi suppresses all metrics below k=5 members and aggregates cle
   assert.equal(above.avgHeldPerMember, 12);
   assert.equal(above.totalReclaimedHours, 12);
   assert.equal(above.avgReclaimedHours, 2.4);
+});
+
+test('Worker public key matches extension PUBLIC_KEY_JWK and POST /teams/report requires a signed team license', async () => {
+  assert.deepEqual(DEFAULT_PUBLIC_KEY_JWK, PUBLIC_KEY_JWK);
+
+  const { privateKey, publicKey } = await crypto.subtle.generateKey(
+    { name: 'ECDSA', namedCurve: 'P-256' },
+    true,
+    ['sign', 'verify']
+  );
+  const privateJwk = await crypto.subtle.exportKey('jwk', privateKey);
+  const publicJwk = await crypto.subtle.exportKey('jwk', publicKey);
+
+  const db = fakeTeamD1();
+  const env = { DB: db, LICENSE_PUBLIC_JWK: JSON.stringify(publicJwk) };
+  const report = {
+    teamId: 'acme_eng',
+    week: '2026-W52',
+    memberHash: 'a1b2c3d4e5f60718',
+    heldCount: 14,
+    reclaimedMins: 168
+  };
+
+  // Unauthenticated request is rejected
+  const unauth = await worker.fetch(
+    new Request('https://ping.test/teams/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(report)
+    }),
+    env
+  );
+  assert.equal(unauth.status, 401);
+
+  // Valid lifetime personal key is rejected (must be a team plan key)
+  const personalKey = await mintLicenseKey({ email: 'solo@example.com', plan: 'lifetime', privateJwk });
+  const wrongPlan = await worker.fetch(
+    new Request('https://ping.test/teams/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${personalKey}` },
+      body: JSON.stringify(report)
+    }),
+    env
+  );
+  assert.equal(wrongPlan.status, 401);
+
+  // Expired team key is rejected
+  const expiredTeamKey = await mintLicenseKey({
+    email: 'it@acme.com',
+    plan: 'team',
+    exp: Date.now() - 10_000,
+    privateJwk
+  });
+  const expiredRes = await worker.fetch(
+    new Request('https://ping.test/teams/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${expiredTeamKey}` },
+      body: JSON.stringify(report)
+    }),
+    env
+  );
+  assert.equal(expiredRes.status, 401);
+
+  // Valid active team key succeeds
+  const validTeamKey = await mintLicenseKey({
+    email: 'it@acme.com',
+    plan: 'team',
+    exp: Date.now() + 86_400_000,
+    privateJwk
+  });
+  const okRes = await worker.fetch(
+    new Request('https://ping.test/teams/report', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${validTeamKey}` },
+      body: JSON.stringify(report)
+    }),
+    env
+  );
+  assert.equal(okRes.status, 200);
 });

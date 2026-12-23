@@ -16,6 +16,7 @@ import { reclaimedFocus, detectPeakInsight } from '../lib/insights.js';
 import { RULE_DEFAULTS, countedTabs, windowQueryFor, inWorkHours } from '../lib/rules.js';
 import { streakDays, missedYesterday, phase, topFeeling, reofferDue, frogCollapsed, isStale } from '../lib/habit.js';
 import { cleanThing, finishThing, thingsDoneThisWeek } from '../lib/ritual.js';
+import { addRestoringUrls } from '../lib/intercept.js';
 import { lensSvg, capState } from '../shared/lens.js';
 import { cardModel, renderCard } from '../lib/card.js';
 import { PRICING_URL } from '../shared/config.js';
@@ -109,7 +110,7 @@ function renderReceipt(weekLog, pro, streak) {
   list.replaceChildren();
   for (const { domain, count } of topDomains) {
     const li = document.createElement('li');
-    li.textContent = `${domain} · ${count}`;
+    li.textContent = `${domain} - ${count}`;
     list.appendChild(li);
   }
 }
@@ -171,7 +172,7 @@ async function render() {
   $('frogBtn').hidden = !frog;
   list.hidden = frog;
   if (frog) {
-    $('frogBtn').textContent = `After your one thing · ${queue.length} on the shelf. Show`;
+    $('frogBtn').textContent = `After your one thing - ${queue.length} on the shelf. Show`;
     $('empty').hidden = true;
     $('exportBtn').hidden = true;
     $('shelfCount').textContent = queue.length;
@@ -205,8 +206,12 @@ async function render() {
     openBtn.className = 'peer-btn';
     openBtn.textContent = 'Open';
     openBtn.addEventListener('click', async () => {
-      for (const t of snap.tabs.slice(0, 8)) {
-        await chrome.storage.local.set({ restoringUrl: t.url });
+      const batch = snap.tabs.slice(0, 8);
+      const { restoringUrls = [] } = await chrome.storage.local.get('restoringUrls');
+      await chrome.storage.local.set({
+        restoringUrls: addRestoringUrls(restoringUrls, batch.map((t) => t.url))
+      });
+      for (const t of batch) {
         await chrome.tabs.create({ url: t.url, active: false });
       }
       window.close();
@@ -391,7 +396,8 @@ async function restoreItem(item, index, li) {
   if (plan.action === 'open') {
     if (li) await leave(li, 'up');
     await removeAt(index);
-    await chrome.storage.local.set({ restoringUrl: item.url });
+    const { restoringUrls = [] } = await chrome.storage.local.get('restoringUrls');
+    await chrome.storage.local.set({ restoringUrls: addRestoringUrls(restoringUrls, [item.url]) });
     chrome.tabs.create({ url: item.url });
     window.close();
     return;
@@ -437,7 +443,8 @@ async function finishSwap(tab) {
   try {
     await chrome.tabs.remove(tab.id);
   } catch {}
-  await chrome.storage.local.set({ restoringUrl: item.url });
+  const { restoringUrls = [] } = await chrome.storage.local.get('restoringUrls');
+  await chrome.storage.local.set({ restoringUrls: addRestoringUrls(restoringUrls, [item.url]) });
   chrome.tabs.create({ url: item.url });
   window.close();
 }
@@ -593,14 +600,40 @@ $('oneDone').addEventListener('click', async () => {
   render();
 });
 
+function selectBucketTab(btn, moveFocus = false) {
+  activeBucket = btn.dataset.bucket;
+  for (const b of $('gtdTabs').querySelectorAll('button[role="tab"]')) {
+    const on = b === btn;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  if (moveFocus) btn.focus();
+  render();
+}
+
 $('gtdTabs').addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-bucket]');
   if (!btn) return;
-  activeBucket = btn.dataset.bucket;
-  for (const b of $('gtdTabs').querySelectorAll('button')) {
-    b.setAttribute('aria-selected', String(b === btn));
+  selectBucketTab(btn, false);
+});
+
+$('gtdTabs').addEventListener('keydown', (e) => {
+  const tabs = [...$('gtdTabs').querySelectorAll('button[role="tab"]')];
+  const idx = tabs.indexOf(e.target);
+  if (idx < 0) return;
+  if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    selectBucketTab(tabs[(idx + 1) % tabs.length], true);
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    selectBucketTab(tabs[(idx - 1 + tabs.length) % tabs.length], true);
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    selectBucketTab(tabs[0], true);
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    selectBucketTab(tabs[tabs.length - 1], true);
   }
-  render();
 });
 
 $('lensBurst').addEventListener('click', async () => {

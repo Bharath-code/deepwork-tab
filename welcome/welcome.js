@@ -50,7 +50,7 @@ function paintReason() {
   $('count').classList.toggle('short', !ready && text.length > 0);
   $('bar').style.width = `${Math.min(100, Math.round((text.length / 90) * 100))}%`;
   $('bar').classList.toggle('ready', ready);
-  $('preview').textContent = text ? `“${text}”` : 'Your sentence appears here.';
+  $('preview').textContent = text ? `"${text}"` : 'Your sentence appears here.';
   $('preview').classList.toggle('empty', !text);
   $('reasonGo').setAttribute('aria-disabled', String(!ready));
 }
@@ -129,7 +129,7 @@ async function watchPin() {
   const check = async () => {
     const { isOnToolbar } = await chrome.action.getUserSettings();
     section('pin').querySelector('.pin').classList.toggle('done', isOnToolbar);
-    $('pinState').textContent = isOnToolbar ? 'Pinned. Your shelf is one click away.' : 'Waiting for the pin…';
+    $('pinState').textContent = isOnToolbar ? 'Pinned. Your shelf is one click away.' : 'Waiting for the pin...';
     if (isOnToolbar) clearInterval(pinTimer);
   };
   await check();
@@ -225,6 +225,7 @@ $('clearAll').addEventListener('click', async () => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const typing = e.target.matches('textarea, input[type="time"]');
   if (e.key === 'Enter' && !e.shiftKey && !e.target.matches('button')) {

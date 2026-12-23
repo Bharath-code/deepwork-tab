@@ -45,6 +45,7 @@ $('save').addEventListener('click', save);
 $('skip').addEventListener('click', () => leave());
 $('thing').addEventListener('input', paintCount);
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Enter' && !e.shiftKey && !e.target.matches('button')) {
     e.preventDefault();

@@ -5,7 +5,14 @@
  * 3. Automated Dodo Payments Standard Webhooks fulfillment (POST /webhooks/dodo).
  */
 
-import { constantTimeEqual, verifyStandardWebhook, mintLicenseKey, parseDodoOrder } from './license-mint.js';
+import {
+  constantTimeEqual,
+  verifyStandardWebhook,
+  mintLicenseKey,
+  parseDodoOrder,
+  verifyTeamLicenseToken,
+  DEFAULT_PUBLIC_KEY_JWK
+} from './license-mint.js';
 import { validateTeamReport, recordTeamWeekly, computeTeamRoi } from './teams.js';
 
 const CORS = {
@@ -60,17 +67,22 @@ export default {
     }
 
     if (request.method === 'POST' && url.pathname === '/teams/report') {
-      if (!env.DB) return json({ error: 'd1_required' }, 503);
+      if (!env.DB) return json({ error: 'd1_required' }, 503, false);
+      const auth = request.headers.get('Authorization') || '';
+      const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+      const pubJwk = env.LICENSE_PUBLIC_JWK || DEFAULT_PUBLIC_KEY_JWK;
+      const verified = await verifyTeamLicenseToken(bearer, pubJwk, Date.now());
+      if (!verified.ok) return json({ error: 'unauthorized_team_token', reason: verified.reason }, 401, false);
       let body;
       try {
         body = JSON.parse(await request.text());
       } catch {
-        return json({ error: 'invalid_json' }, 400);
+        return json({ error: 'invalid_json' }, 400, false);
       }
       const checked = validateTeamReport(body);
-      if (!checked.ok) return json({ error: checked.error }, 400);
+      if (!checked.ok) return json({ error: checked.error }, 400, false);
       await recordTeamWeekly(env.DB, checked.report);
-      return json({ ok: true }, 200);
+      return json({ ok: true }, 200, false);
     }
 
     if (request.method === 'GET' && url.pathname === '/teams/roi') {

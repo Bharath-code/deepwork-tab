@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateInterceptState, isHttpTarget } from '../lib/intercept.js';
+import {
+  evaluateInterceptState,
+  isHttpTarget,
+  addRestoringUrls,
+  consumeRestoringUrl
+} from '../lib/intercept.js';
 
 const makeTabs = (n, extra = []) => [
   ...Array.from({ length: n }, (_, i) => ({ id: i + 1, url: `https://site${i + 1}.example` })),
@@ -97,4 +102,34 @@ test('disabled enforcement always passes through', () => {
     liveCap: 7
   });
   assert.equal(state.shouldIntercept, false);
+});
+
+test('addRestoringUrls and consumeRestoringUrl allow multi-tab snapshot restores without clobbering', () => {
+  const now = 1_000_000;
+  const urls = [
+    'https://docs.stripe.com/api',
+    'https://github.com/org/repo',
+    'https://linear.app/issue/123'
+  ];
+  let list = addRestoringUrls([], urls, now, 15_000);
+  assert.equal(list.length, 3);
+
+  // Consume out of order (as Chrome tabs.onCreated can fire in any order)
+  const r2 = consumeRestoringUrl(list, urls[1], now + 500);
+  assert.equal(r2.matched, true);
+  assert.equal(r2.remaining.length, 2);
+
+  const r1 = consumeRestoringUrl(r2.remaining, urls[0], now + 600);
+  assert.equal(r1.matched, true);
+  assert.equal(r1.remaining.length, 1);
+
+  // Unlisted URL is not matched
+  const miss = consumeRestoringUrl(r1.remaining, 'https://other.example', now + 700);
+  assert.equal(miss.matched, false);
+  assert.equal(miss.remaining.length, 1);
+
+  // Expired entries are dropped and never matched
+  const expired = consumeRestoringUrl(r1.remaining, urls[2], now + 20_000);
+  assert.equal(expired.matched, false);
+  assert.equal(expired.remaining.length, 0);
 });

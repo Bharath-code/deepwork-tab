@@ -2,6 +2,7 @@ import { RULE_DEFAULTS, countedTabs } from '../lib/rules.js';
 import { queueAfterAdd, titleFor } from '../lib/queue.js';
 import { triageItems } from '../lib/habit.js';
 import { dayOf, dayLine, laterAllowed, shelfGroup, cleanThing, finishThing, LATER_MS } from '../lib/ritual.js';
+import { syncVaultNow } from '../shared/vault-sync.js';
 
 const $ = (id) => document.getElementById(id);
 const web = (url) => /^https?:\/\//i.test(url || '');
@@ -70,6 +71,9 @@ async function shutDown() {
     next = queueAfterAdd(next, { url: t.url, title: titleFor(t.url, t.title), ts: Date.now(), group });
   }
   await chrome.storage.local.set({ queue: next });
+  chrome.storage.local.get({ snapshots: [], oneThing: null }).then(({ snapshots, oneThing }) => {
+    syncVaultNow({ queue: next, snapshots, oneThing }).catch(() => {});
+  });
   const lis = [...$('chips').children];
   lis.slice(0, CHIPS).forEach((li) => li.classList.add('gone'));
   const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(lis.length, CHIPS) * 30 + 200;
@@ -103,7 +107,7 @@ function paintTriage() {
   $('triageCount').textContent = `${pile.length} left`;
   $('triageTitle').textContent = item.note || titleFor(item.url, item.title);
   const days = Math.floor((Date.now() - item.ts) / 86400000);
-  $('triageMeta').textContent = `${domainOf(item.url)} · ${days} days on the shelf`;
+  $('triageMeta').textContent = `${domainOf(item.url)} - ${days} days on the shelf`;
 }
 
 async function decide(keep) {
@@ -113,6 +117,9 @@ async function decide(keep) {
   const { queue = [] } = await chrome.storage.local.get('queue');
   const next = keep ? queue.map((q) => (q.url === item.url ? { ...q, ts: Date.now() } : q)) : queue.filter((q) => q.url !== item.url);
   await chrome.storage.local.set({ queue: next });
+  chrome.storage.local.get({ snapshots: [], oneThing: null }).then(({ snapshots, oneThing }) => {
+    syncVaultNow({ queue: next, snapshots, oneThing }).catch(() => {});
+  });
   if (pile.length) {
     paintTriage();
     $('status').textContent = keep ? 'Kept.' : 'Let go.';
@@ -161,6 +168,7 @@ $('later').addEventListener('click', async () => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (!$('triage').hidden && (k === 'k' || k === 'l')) decide(k === 'k');

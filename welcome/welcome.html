@@ -12,7 +12,7 @@
 <body>
   <div class="field" aria-hidden="true"></div>
   <header>
-    <span class="brand"><img src="../brand/mark.svg" alt="" width="20" height="20">DeepWork</span>
+    <span class="brand"><img src="../icons/icon48.png" alt="" width="24" height="24" style="border-radius:6px">DeepWork</span>
     <span id="dots" class="dots" role="img"></span>
   </header>
 
@@ -30,15 +30,15 @@
       <h1 class="rf" tabindex="-1">Who are you becoming?</h1>
       <p class="lede rf-row" style="--i:0">One sentence, in your words. Whenever you try to loosen the limit, you'll see this again.</p>
       <label class="reason-field rf-row" style="--i:1">
-        <span class="field-label">I'm someone who… <span id="count" class="num"></span></span>
+        <span class="field-label">I'm someone who... <span id="count" class="num"></span></span>
         <textarea id="reason" rows="2" maxlength="280" spellcheck="true"></textarea>
         <span class="bar" aria-hidden="true"><span id="bar"></span></span>
       </label>
       <div class="chips rf-row" style="--i:2">
         <span class="muted">Or start from:</span>
-        <button type="button" class="chip" data-example="I'm someone who protects my mornings. The first two hours are for real work.">“…protects my mornings.”</button>
-        <button type="button" class="chip" data-example="I'm someone who ships first and browses after.">“…ships first, browses after.”</button>
-        <button type="button" class="chip" data-example="I'm someone who wants my evenings back. Finish by six, then rest.">“…wants evenings back.”</button>
+        <button type="button" class="chip" data-example="I'm someone who protects my mornings. The first two hours are for real work.">"...protects my mornings."</button>
+        <button type="button" class="chip" data-example="I'm someone who ships first and browses after.">"...ships first, browses after."</button>
+        <button type="button" class="chip" data-example="I'm someone who wants my evenings back. Finish by six, then rest.">"...wants evenings back."</button>
       </div>
       <div class="preview glass rf-row" style="--i:3">
         <p class="muted">What future-you will see when tempted to loosen</p>
@@ -55,7 +55,7 @@
       <h1 class="rf" tabindex="-1">How many tabs, at most?</h1>
       <p class="lede rf-row" style="--i:0">Seven is a good start. The number matters less than having one.</p>
       <div class="dial rf-row" style="--i:1">
-        <button type="button" class="step-btn" id="capDown" aria-label="Lower the cap">−</button>
+        <button type="button" class="step-btn" id="capDown" aria-label="Lower the cap">-</button>
         <div class="dial-lens">
           <span id="capLens"></span>
           <span class="dial-num"><span id="capNum"></span><span class="num">tab cap</span></span>
@@ -83,7 +83,7 @@
         <div id="schedTimes" class="times" hidden>
           <label><span>From</span><input id="schedStart" type="time" required></label>
           <label><span>To</span><input id="schedEnd" type="time" required></label>
-          <span class="muted small">Mon–Fri. Change the days in settings.</span>
+          <span class="muted small">Mon-Fri. Change the days in settings.</span>
         </div>
       </div>
       <div class="glass panel rf-row" style="--i:2">
@@ -104,9 +104,9 @@
 
     <section data-step="help" hidden>
       <h1 class="rf" tabindex="-1">Help improve DeepWork Tab?</h1>
-      <p class="lede rf-row" style="--i:0">Sends a random ID once a day and anonymous counts like “intercepts shown”. Never your tabs, sites or words. You can change this in settings.</p>
+      <p class="lede rf-row" style="--i:0">Sends only a random install ID and today's date once a day so we can measure retention. Never your tabs, sites, counts, or words. You can change this anytime in settings.</p>
       <div class="actions rf-row" style="--i:1">
-        <button type="button" data-help="yes">Yes, send them</button>
+        <button type="button" data-help="yes">Yes, send daily ping</button>
         <button type="button" data-help="no">No thanks</button>
       </div>
     </section>
@@ -118,7 +118,7 @@
         <span class="pin-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24"><path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3h7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </span>
-        <span id="pinState" role="status">Waiting for the pin…</span>
+        <span id="pinState" role="status">Waiting for the pin...</span>
       </div>
       <div class="actions rf-row" style="--i:2">
         <button class="primary" data-go id="pinGo">Done <kbd>↵</kbd></button>

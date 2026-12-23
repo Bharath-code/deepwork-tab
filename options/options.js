@@ -5,6 +5,7 @@ import { RULE_DEFAULTS, countedTabs, windowQueryFor, parseDomains, rulesLoosen }
 import { BREATH_SECONDS, CYCLE, INHALE, breathCaption, breathClock, announceAt, describeChange } from '../lib/breath.js';
 import { validateWebhookUrl } from '../lib/pact.js';
 import { validateSlackToken } from '../lib/integrations.js';
+import { sanitizeManagedPolicy } from '../lib/managed.js';
 import { getVaultStatus, connectVaultFile, disconnectVaultFile, syncVaultNow } from '../shared/vault-sync.js';
 
 const $ = (id) => document.getElementById(id);
@@ -57,6 +58,15 @@ async function load() {
   $('schedBox').hidden = !current.schedule.on;
   $('cap').value = current.cap;
   $('enabled').checked = current.enabled;
+  try {
+    const rawManaged = chrome.storage?.managed ? await chrome.storage.managed.get(null) : {};
+    const managed = sanitizeManagedPolicy(rawManaged);
+    if (managed.enforceCap && managed.defaultCap != null) {
+      $('cap').max = String(managed.defaultCap);
+      $('enabled').disabled = true;
+      $('status').textContent = `Managed by your organization: maximum ${managed.defaultCap} tabs.`;
+    }
+  } catch {}
   $('telemetry').checked = (await chrome.storage.local.get('telemetry')).telemetry === 'yes';
   await paintVault();
   await paintHints();

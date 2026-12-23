@@ -6,9 +6,10 @@ import { queueAfterAdd, titleFor, queueCurrentPlan } from '../lib/queue.js';
 import { loosened, easeCap } from '../lib/habit.js';
 import { dayOf, oneThingDue, nextShutdownAt, shutdownDue } from '../lib/ritual.js';
 import { lostIntercepts, rollup, shouldPing } from '../lib/usage.js';
-import { isPro, clearEntitlementCache } from '../lib/entitlement.js';
+import { isPro, getEntitlement, clearEntitlementCache } from '../lib/entitlement.js';
 import { validateWebhookUrl, buildPactPayload } from '../lib/pact.js';
-import { mergeWithManaged } from '../lib/managed.js';
+import { mergeWithManaged, sanitizeManagedPolicy } from '../lib/managed.js';
+import { consumeRestoringUrl } from '../lib/intercept.js';
 import { validateSlackToken, buildSlackFocusPayloads, buildSlackClearPayload } from '../lib/integrations.js';
 import { deriveMemberHash, buildTeamReportPayload, shouldSendTeamReport } from '../lib/team-report.js';
 import { API_ORIGIN, UNINSTALL_URL } from '../shared/config.js';
@@ -277,7 +278,14 @@ async function interceptUrl(target, title = '') {
   if (!sessionState(session).active && !inWorkHours(rules.schedule)) return null;
   if (target.startsWith(chrome.runtime.getURL('')) || isExemptUrl(target, rules.exemptDomains)) return null;
   const count = await tabCount(rules);
-  const { restoringUrl } = await chrome.storage.local.get('restoringUrl');
+  const { restoringUrl, restoringUrls = [] } = await chrome.storage.local.get(['restoringUrl', 'restoringUrls']);
+  if (restoringUrls.length) {
+    const consumed = consumeRestoringUrl(restoringUrls, target);
+    if (consumed.remaining.length !== restoringUrls.length) {
+      await chrome.storage.local.set({ restoringUrls: consumed.remaining });
+    }
+    if (consumed.matched) return null;
+  }
   if (restoringUrl) {
     await chrome.storage.local.remove('restoringUrl');
     if (target === restoringUrl) return null;
@@ -398,6 +406,16 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   const capRaised = changes.cap && changes.cap.oldValue != null && changes.cap.newValue > changes.cap.oldValue;
   const disabled = changes.enabled && changes.enabled.oldValue === true && changes.enabled.newValue === false;
   if (capRaised || disabled) {
+    const managed = sanitizeManagedPolicy(await readManagedPolicy());
+    if (managed.enforceCap && managed.defaultCap != null) {
+      const fix = {};
+      if (changes.cap && changes.cap.newValue > managed.defaultCap) fix.cap = managed.defaultCap;
+      if (disabled) fix.enabled = true;
+      if (Object.keys(fix).length) {
+        await chrome.storage.local.set(fix);
+        return;
+      }
+    }
     const { streak = null } = await chrome.storage.local.get('streak');
     await chrome.storage.local.set({ streak: loosened(streak) });
   }
@@ -405,13 +423,16 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 
 async function sendTeamReportIfConfigured(day) {
   if (!PING_URL) return;
-  const { teamId = '', installId = '', weekLog = [], lastTeamReportDay = '' } = await chrome.storage.local.get({
+  const ent = await getEntitlement();
+  if (!ent.valid || ent.plan !== 'team') return;
+  const { teamId = '', installId = '', weekLog = [], lastTeamReportDay = '', licenseToken = '' } = await chrome.storage.local.get({
     teamId: '',
     installId: '',
     weekLog: [],
-    lastTeamReportDay: ''
+    lastTeamReportDay: '',
+    licenseToken: ''
   });
-  if (!shouldSendTeamReport({ teamId, lastTeamReportDay, today: day })) return;
+  if (!licenseToken || !shouldSendTeamReport({ teamId, lastTeamReportDay, today: day })) return;
   const id = installId || crypto.randomUUID();
   if (!installId) await chrome.storage.local.set({ installId: id });
   const memberHash = await deriveMemberHash(id, teamId);
@@ -420,7 +441,10 @@ async function sendTeamReportIfConfigured(day) {
   try {
     const res = await fetch(`${PING_URL}/teams/report`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${licenseToken}`
+      },
       body: JSON.stringify(payload)
     });
     if (res.ok) await chrome.storage.local.set({ lastTeamReportDay: day });
@@ -445,7 +469,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     await scheduleShutdown();
     return;
   }
-  if (alarm.name === 'ping') applyEase();
+  if (alarm.name === 'ping') {
+    applyEase();
+    await syncYoutube();
+  }
   if (alarm.name !== 'ping' || !PING_URL) return;
   await flushForget();
   const state = await chrome.storage.local.get(['telemetry', 'installId', 'lastPing']);

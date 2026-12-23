@@ -34,7 +34,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.pro) apply(changes.pro.newValue === true);
 });
 
-// Track SPA route transitions so navigating from /home to a direct thread reveals content immediately.
+// Track SPA route transitions without background polling timers.
 let lastPath = location.pathname;
 const checkRoute = () => {
   if (location.pathname !== lastPath) {
@@ -42,5 +42,17 @@ const checkRoute = () => {
     document.documentElement.dataset.dwtRoute = isHomeRoute() ? 'home' : 'detail';
   }
 };
+
+if (typeof window.navigation?.addEventListener === 'function') {
+  window.navigation.addEventListener('navigatesuccess', checkRoute);
+} else {
+  // Visibility-gated fallback only on older runtimes without Navigation API.
+  setInterval(() => {
+    if (!document.hidden) checkRoute();
+  }, 2500);
+}
 window.addEventListener('popstate', checkRoute);
-setInterval(checkRoute, 1000);
+window.addEventListener('hashchange', checkRoute);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkRoute();
+});

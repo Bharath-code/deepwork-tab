@@ -10,6 +10,7 @@
 </head>
 <body>
   <header class="head-card">
+    <h1 class="sr-only">DeepWork Tab</h1>
     <span id="lens"></span>
     <div class="status">
       <span class="count num"><span id="count"></span> <span class="of">of <span id="cap"></span></span></span>
@@ -20,6 +21,7 @@
     </button>
   </header>
 
+  <main>
   <div class="lens-bar" role="group" aria-label="Focus mode">
     <button id="lensFlow" type="button" class="lens-pill">Flow</button>
     <button id="lensBurst" type="button" class="lens-pill">30m Burst</button>
@@ -41,10 +43,10 @@
       <span id="shelfCount" class="num muted"></span>
     </div>
     <div id="gtdTabs" class="gtd-tabs" role="tablist" aria-label="Shelf buckets">
-      <button type="button" role="tab" data-bucket="today" aria-selected="true">Today</button>
-      <button type="button" role="tab" data-bucket="snoozed" aria-selected="false">Snoozed</button>
-      <button type="button" role="tab" data-bucket="someday" aria-selected="false">Someday</button>
-      <button type="button" role="tab" data-bucket="all" aria-selected="false">All</button>
+      <button type="button" role="tab" data-bucket="today" aria-selected="true" tabindex="0">Today</button>
+      <button type="button" role="tab" data-bucket="snoozed" aria-selected="false" tabindex="-1">Snoozed</button>
+      <button type="button" role="tab" data-bucket="someday" aria-selected="false" tabindex="-1">Someday</button>
+      <button type="button" role="tab" data-bucket="all" aria-selected="false" tabindex="-1">All</button>
     </div>
     <p id="queueWarn" class="reoffer" hidden>Shelf is nearing capacity. Export or sync to your local Markdown vault so nothing is ever lost.</p>
     <button id="frogBtn" type="button" class="ghost frog" hidden></button>
@@ -103,6 +105,7 @@
     <!-- The only upgrade surface in the product. Never the intercept. -->
     <a id="upsell" class="upsell" href="#" target="_blank" rel="noopener">Still losing the afternoon to one site? -></a>
   </section>
+  </main>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

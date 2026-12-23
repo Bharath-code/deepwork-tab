@@ -3,6 +3,19 @@ const EC_SIG = { name: 'ECDSA', hash: 'SHA-256' };
 const VALID_PLANS = new Set(['lifetime', 'annual', 'team']);
 const DEFAULT_TOLERANCE_SEC = 300;
 
+export const DEFAULT_PUBLIC_KEY_JWK = {
+  kty: 'EC',
+  crv: 'P-256',
+  x: 'crrVWhnmxmzlQbIZNbEicQtf6b72W3bdXQGFkM45tHs',
+  y: 'MICwNIXkzoU8JHQPuuVw6lOWTA8o6xkq3MIpJ17Nn1Y'
+};
+
+function fromB64u(str) {
+  const pad = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(pad + '='.repeat((4 - (pad.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
 function toB64(bytes) {
   let bin = '';
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -141,4 +154,31 @@ export function parseDodoOrder(event, nowMs = Date.now()) {
   const exp = plan === 'annual' ? nowMs + 370 * 86_400_000 : plan === 'team' ? nowMs + 35 * 86_400_000 : null;
   const paymentId = String(data?.payment_id || data?.subscription_id || '');
   return { email, plan, exp, paymentId, eventType: type };
+}
+
+/**
+ * Verify a signed ECDSA P-256 license token for team reporting authorization.
+ * Requires valid signature, non-expired timestamp, and plan === 'team'.
+ */
+export async function verifyTeamLicenseToken(token, publicJwk = DEFAULT_PUBLIC_KEY_JWK, nowMs = Date.now()) {
+  try {
+    const parts = String(token || '').trim().split('.');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return { ok: false, reason: 'malformed_token' };
+    const jwk = typeof publicJwk === 'string' ? JSON.parse(publicJwk) : publicJwk;
+    const payloadBytes = fromB64u(parts[0]);
+    const sigBytes = fromB64u(parts[1]);
+    const key = await crypto.subtle.importKey('jwk', jwk, EC_ALG, false, ['verify']);
+    const validSig = await crypto.subtle.verify(EC_SIG, key, sigBytes, payloadBytes);
+    if (!validSig) return { ok: false, reason: 'invalid_signature' };
+
+    const data = JSON.parse(new TextDecoder().decode(payloadBytes));
+    if (data?.p !== 'team') return { ok: false, reason: 'team_plan_required' };
+    if (data.exp != null) {
+      const exp = Number(data.exp);
+      if (!Number.isFinite(exp) || exp <= nowMs) return { ok: false, reason: 'token_expired' };
+    }
+    return { ok: true, email: String(data?.e || '') };
+  } catch {
+    return { ok: false, reason: 'verification_failed' };
+  }
 }
