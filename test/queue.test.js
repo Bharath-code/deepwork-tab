@@ -7,7 +7,6 @@ import {
   queueCurrentPlan,
   bucketOf,
   filterByBucket,
-  queueStatus,
   createSnapshot,
   snapshotsAfterSave
 } from '../lib/queue.js';
@@ -24,15 +23,30 @@ test('queueAfterAdd ignores a duplicate url', () => {
   assert.equal(queueAfterAdd(queue, { url: 'https://a.example', title: 'a2', ts: 2 }), queue);
 });
 
-test('queueAfterAdd caps at max', () => {
+test('the shelf keeps every item, however many there are', () => {
+  let queue = [];
+  for (let i = 0; i < 700; i++) queue = queueAfterAdd(queue, { url: `https://${i}.example`, title: `${i}`, ts: i });
+  assert.equal(queue.length, 700);
+});
+
+test('shelving a saved url again keeps the new note and reminder without erasing the old note', () => {
   const queue = [
-    { url: 'https://a.example', title: 'a', ts: 1 },
-    { url: 'https://b.example', title: 'b', ts: 2 }
+    { url: 'https://b.example', title: 'b', ts: 2 },
+    { url: 'https://a.example', title: 'a', ts: 1, note: 'pricing table' }
   ];
-  const next = queueAfterAdd(queue, { url: 'https://c.example', title: 'c', ts: 3 }, 2);
-  assert.equal(next.length, 2);
-  assert.equal(next[0].url, 'https://c.example');
-  assert.equal(next[1].url, 'https://a.example');
+  const later = queueAfterAdd(queue, { url: 'https://a.example', title: 'a2', ts: 5, remindAt: 9 });
+  assert.deepEqual(later[0], { url: 'https://a.example', title: 'a', ts: 5, note: 'pricing table', remindAt: 9 });
+  assert.equal(later.length, 2);
+  const noted = queueAfterAdd(later, { url: 'https://a.example', ts: 6, note: 'footer' });
+  assert.equal(noted[0].note, 'footer');
+  assert.equal(noted[0].remindAt, 9);
+});
+
+test('a deliberate shelve brings a someday item back to today, a go-back never demotes', () => {
+  const someday = [{ url: 'https://a.example', title: 'a', ts: 1, bucket: 'someday' }];
+  assert.equal(queueAfterAdd(someday, { url: 'https://a.example', ts: 5 })[0].bucket, 'today');
+  const today = [{ url: 'https://a.example', title: 'a', ts: 1, bucket: 'today' }];
+  assert.equal(queueAfterAdd(today, { url: 'https://a.example', ts: 5, bucket: 'someday' }), today);
 });
 
 test('titleFor keeps a real title and falls back to hostname', () => {
@@ -91,12 +105,13 @@ test('GTD bucketOf and filterByBucket classify today, snoozed, and aged someday 
   assert.equal(filterByBucket(items, 'all', now).length, 3);
 });
 
-test('queueStatus flags near-limit and snapshots save deduplicated by name', () => {
-  assert.equal(queueStatus(new Array(10).fill({})).nearLimit, false);
-  assert.equal(queueStatus(new Array(460).fill({})).nearLimit, true);
+test('snapshots save deduplicated by name and never push an older one out', () => {
   const snap = createSnapshot('API Debug', [{ url: 'https://a.example', title: 'A' }, { url: 'chrome://settings' }], 100);
   assert.equal(snap.tabs.length, 1);
   const list = snapshotsAfterSave([{ id: 'old', name: 'api debug', ts: 50, tabs: [] }], snap);
   assert.equal(list.length, 1);
   assert.equal(list[0].ts, 100);
+  let many = [];
+  for (let i = 0; i < 13; i++) many = snapshotsAfterSave(many, createSnapshot(`s${i}`, [{ url: 'https://a.example' }], i));
+  assert.equal(many.length, 13);
 });

@@ -224,7 +224,7 @@ chrome.commands.onCommand.addListener(async (command) => {
   const { queue = [] } = await chrome.storage.local.get('queue');
   const next = queueAfterAdd(queue, { url, title: titleFor(url, tab.title), ts: Date.now() });
   await chrome.storage.local.set({ queue: next });
-  if (next !== queue) {
+  if (next.length > queue.length) {
     let domain = '';
     try {
       domain = new URL(url).hostname.replace(/^www\./, '');

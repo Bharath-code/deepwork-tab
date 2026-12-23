@@ -253,7 +253,7 @@ async function enqueue(url, title = url, extra = {}) {
   if (next === queue) return;
   await chrome.storage.local.set({ queue: next });
   syncVaultNow({ queue: next, snapshots, oneThing }).catch(() => {});
-  logEvent('queue', domainOf(url));
+  if (next.length > queue.length) logEvent('queue', domainOf(url));
 }
 
 async function closeSelf() {

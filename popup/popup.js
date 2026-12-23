@@ -6,7 +6,6 @@ import {
   titleFor,
   queueAfterAdd,
   filterByBucket,
-  queueStatus,
   createSnapshot,
   snapshotsAfterSave
 } from '../lib/queue.js';
@@ -175,9 +174,6 @@ async function render() {
     $('shelfCount').textContent = queue.length;
     return;
   }
-
-  const qStatus = queueStatus(queue);
-  $('queueWarn').hidden = !qStatus.nearLimit;
 
   const bucketed = filterByBucket(queue, activeBucket);
   const shown = bucketed.map((item) => ({ item, i: queue.indexOf(item) })).filter(({ item, i }) => {
