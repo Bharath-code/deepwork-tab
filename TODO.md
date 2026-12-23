@@ -63,7 +63,8 @@ From the product teardown. One commit per group, so any group can be reverted.
 - Re-shooting store screenshots: after this UI settles. **The current ones are out of date.**
 
 ### Founder only
-- Domain, real checkout, Worker and site deploy, `dist/` zip rebuild and store submission
+- [x] Worker and site deploy, `dist/` zip rebuild, store screenshots (2026-12-23)
+- [ ] Domain, real checkout, store submission
 - Ten-person sideload, Show HN post in your own voice
 
 ## Now (2026-10-12)
