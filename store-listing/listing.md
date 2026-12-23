@@ -90,8 +90,8 @@ The complete core habit is free, permanently:
   · Zero-server local Markdown vault mirror (sync directly to an .md file on
     your disk)
   · Reason recall: reopening a domain you excused before shows what you wrote
-  · Quiet streak counter and local weekly receipt with reclaimed focus hours
-    and your 2-hour peak distraction window
+  · Quiet streak counter, local weekly receipt with reclaimed focus hours,
+    peak distraction window, and shareable studio card
   · Optional Slack or Discord Accountability Pact webhook (zero URLs shared)
 
 
@@ -107,7 +107,8 @@ machine using public-key cryptography — no account and no recurring fee:
   · Stuck ramp — slows escape on domains you keep reopening repeatedly
   · Slack Focus Auto-Shield — optionally set your Slack status to deep work
     and enable Do Not Disturb while an Ultra Focus session runs
-  · Full weekly receipt & shareable Daylight Studio card
+  · Full weekly breakdown — 7-day trend chart, shelf rate, and top 3
+    distracting domains
 
 
 TEAMS & CHROME ENTERPRISE

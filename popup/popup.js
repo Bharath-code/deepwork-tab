@@ -185,7 +185,7 @@ async function render() {
   const shown = bucketed.map((item) => ({ item, i: queue.indexOf(item) })).filter(({ item, i }) => {
     if (i < 0) return false;
     if (activeBucket === 'snoozed' || activeBucket === 'all') return true;
-    return pro ? visibleItems([item]).length > 0 : true;
+    return visibleItems([item]).length > 0;
   });
   $('empty').hidden = shown.length > 0;
   $('exportBtn').hidden = queue.length === 0;
@@ -219,27 +219,23 @@ async function render() {
     delBtn.addEventListener('click', async () => {
       const nextSnaps = snapshots.filter((s) => s.id !== snap.id);
       await chrome.storage.local.set({ snapshots: nextSnaps });
+      await mirrorVault();
       render();
     });
     li.append(name, openBtn, delBtn);
     snapList.appendChild(li);
   }
 
-  if (pro) {
-    const hiddenCount = queue.length - shown.length;
-    let note = $('snoozedNote');
-    if (!note) {
-      note = document.createElement('p');
-      note.id = 'snoozedNote';
-      note.className = 'muted';
-      list.after(note);
-    }
-    note.hidden = hiddenCount === 0;
-    note.textContent = `${hiddenCount} snoozed`;
-  } else {
-    $('snoozedNote')?.remove();
-    closeSnoozeMenu();
+  const snoozedCount = queue.length - visibleItems(queue).length;
+  let note = $('snoozedNote');
+  if (!note) {
+    note = document.createElement('p');
+    note.id = 'snoozedNote';
+    note.className = 'muted';
+    list.after(note);
   }
+  note.hidden = snoozedCount === 0 || activeBucket === 'snoozed';
+  note.textContent = `${snoozedCount} snoozed`;
 
   shown.forEach(({ item, i }) => {
     const li = document.createElement('li');
@@ -278,15 +274,13 @@ async function render() {
     open.addEventListener('click', () => restoreItem(item, i, li));
     acts.appendChild(open);
 
-    if (pro) {
-      const zzz = document.createElement('button');
-      zzz.type = 'button';
-      zzz.className = 'zzz';
-      zzz.textContent = 'Zzz';
-      zzz.setAttribute('aria-label', `Snooze ${name}`);
-      zzz.addEventListener('click', () => openSnoozeMenu(i, li, zzz));
-      acts.appendChild(zzz);
-    }
+    const zzz = document.createElement('button');
+    zzz.type = 'button';
+    zzz.className = 'zzz';
+    zzz.textContent = 'Zzz';
+    zzz.setAttribute('aria-label', `Snooze ${name}`);
+    zzz.addEventListener('click', () => openSnoozeMenu(i, li, zzz));
+    acts.appendChild(zzz);
 
     const del = document.createElement('button');
     del.type = 'button';
@@ -300,10 +294,16 @@ async function render() {
   });
 }
 
+async function mirrorVault() {
+  const state = await chrome.storage.local.get({ queue: [], snapshots: [], oneThing: null });
+  await syncVaultNow(state).catch(() => {});
+}
+
 async function removeAt(i) {
   const { queue = [] } = await chrome.storage.local.get('queue');
   queue.splice(i, 1);
   await chrome.storage.local.set({ queue });
+  await mirrorVault();
 }
 
 let undo = null;
@@ -320,6 +320,7 @@ async function dismissAt(i, li) {
   const next = li?.nextElementSibling || li?.previousElementSibling;
   queue.splice(i, 1);
   await chrome.storage.local.set({ queue });
+  mirrorVault();
   clearUndo();
   undo = {
     item,
@@ -355,6 +356,7 @@ async function restoreUndo() {
   const { queue = [] } = await chrome.storage.local.get('queue');
   queue.splice(at, 0, snapshot);
   await chrome.storage.local.set({ queue });
+  mirrorVault();
   $('status').textContent = 'Restored';
   render();
 }
@@ -431,6 +433,7 @@ async function finishSwap(tab) {
   }
   next = next.filter((q) => q.url !== item.url);
   await chrome.storage.local.set({ queue: next });
+  await mirrorVault();
   try {
     await chrome.tabs.remove(tab.id);
   } catch {}
@@ -459,6 +462,7 @@ async function openSnoozeMenu(i, row, anchor) {
       if (!queue[i]) return;
       queue[i].snoozedUntil = at;
       await chrome.storage.local.set({ queue });
+      mirrorVault();
       closeSnoozeMenu();
       $('status').textContent = `Snoozed until ${label.toLowerCase()}`;
       render();

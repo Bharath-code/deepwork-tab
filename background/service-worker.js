@@ -10,6 +10,7 @@ import { isPro, clearEntitlementCache } from '../lib/entitlement.js';
 import { validateWebhookUrl, buildPactPayload } from '../lib/pact.js';
 import { mergeWithManaged } from '../lib/managed.js';
 import { validateSlackToken, buildSlackFocusPayloads, buildSlackClearPayload } from '../lib/integrations.js';
+import { deriveMemberHash, buildTeamReportPayload, shouldSendTeamReport } from '../lib/team-report.js';
 import { API_ORIGIN, UNINSTALL_URL } from '../shared/config.js';
 
 const DEFAULTS = { cap: 7, enabled: true, reason: '', onboarded: true };
@@ -72,6 +73,7 @@ async function applyManagedPolicy() {
 }
 
 async function syncSlackFocus(session) {
+  if (!(await isPro())) return;
   const { slack = null } = await chrome.storage.local.get('slack');
   if (!slack?.enabled || !slack?.token) return;
   const check = validateSlackToken(slack.token);
@@ -401,6 +403,30 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
 });
 
+async function sendTeamReportIfConfigured(day) {
+  if (!PING_URL) return;
+  const { teamId = '', installId = '', weekLog = [], lastTeamReportDay = '' } = await chrome.storage.local.get({
+    teamId: '',
+    installId: '',
+    weekLog: [],
+    lastTeamReportDay: ''
+  });
+  if (!shouldSendTeamReport({ teamId, lastTeamReportDay, today: day })) return;
+  const id = installId || crypto.randomUUID();
+  if (!installId) await chrome.storage.local.set({ installId: id });
+  const memberHash = await deriveMemberHash(id, teamId);
+  const payload = buildTeamReportPayload({ teamId, memberHash, weekLog });
+  if (!payload) return;
+  try {
+    const res = await fetch(`${PING_URL}/teams/report`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) await chrome.storage.local.set({ lastTeamReportDay: day });
+  } catch {}
+}
+
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'snooze') {
     await rescheduleSnooze();
@@ -424,6 +450,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   await flushForget();
   const state = await chrome.storage.local.get(['telemetry', 'installId', 'lastPing']);
   const day = new Date().toISOString().slice(0, 10);
+  await sendTeamReportIfConfigured(day);
   if (!shouldPing(state, day)) return;
   try {
     await post('/', { id: state.installId, day });

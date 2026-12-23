@@ -10,6 +10,7 @@ import { cleanThing } from '../lib/ritual.js';
 import { evaluateInterceptState, isHttpTarget } from '../lib/intercept.js';
 import { lensSvg } from '../shared/lens.js';
 import { domainOf, createFaviconNode } from '../shared/favicon.js';
+import { syncVaultNow } from '../shared/vault-sync.js';
 
 const params = new URLSearchParams(location.search);
 const fromNewTab = params.has('target');
@@ -247,10 +248,15 @@ async function logIntent() {
 }
 
 async function enqueue(url, title = url, extra = {}) {
-  const { queue = [] } = await chrome.storage.local.get('queue');
+  const { queue = [], snapshots = [], oneThing = null } = await chrome.storage.local.get({
+    queue: [],
+    snapshots: [],
+    oneThing: null
+  });
   const next = queueAfterAdd(queue, { url, title: titleFor(url, title), ts: Date.now(), ...extra });
   if (next === queue) return;
   await chrome.storage.local.set({ queue: next });
+  syncVaultNow({ queue: next, snapshots, oneThing }).catch(() => {});
   logEvent('queue', domainOf(url));
 }
 

@@ -136,10 +136,11 @@ $('saveBtn').addEventListener('click', async () => {
   }
   $('pactMsg').textContent = '';
 
-  const slackEnabled = $('slackOn').checked;
-  const slackRaw = $('slackToken').value.trim();
+  const slackVisible = !$('slackCard')?.hidden;
+  const slackEnabled = slackVisible ? $('slackOn').checked : !!current.slack?.enabled;
+  const slackRaw = slackVisible ? $('slackToken').value.trim() : (current.slack?.token || '');
   let slackToken = slackRaw;
-  if (slackEnabled) {
+  if (slackVisible && slackEnabled) {
     const sc = validateSlackToken(slackRaw);
     if (!sc.valid) {
       $('slackMsg').textContent = sc.error;

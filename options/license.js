@@ -66,6 +66,8 @@ async function paint() {
   }
   $('licenseKey').hidden = pro;
   $('licenseBtn').hidden = pro;
+  const slackCard = $('slackCard');
+  if (slackCard) slackCard.hidden = !pro;
   paintSession(pro);
   paintDePandora(pro);
 }
