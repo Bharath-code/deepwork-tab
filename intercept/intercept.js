@@ -1,5 +1,5 @@
 import { sessionState, formatRemaining } from '../lib/session.js';
-import { burstState, canStartBurst, createBurst, effectiveLiveCap } from '../lib/burst.js';
+import { BURST_BREATH_SECONDS, breathe, canStartBurst, effectiveLiveCap, prepareBurst } from '../lib/burst.js';
 import { interceptsFor, rampDelayMs } from '../lib/ramp.js';
 import { isPro } from '../lib/entitlement.js';
 import { queueAfterAdd, titleFor } from '../lib/queue.js';
@@ -73,8 +73,7 @@ async function logEvent(eventType, domain = '', value = '') {
 
 let me = null;
 let session = null;
-let burst = null;
-let baseCapStored = 7;
+let cancelBreath = null;
 
 async function init() {
   document.documentElement.dataset.phase = dayPhase();
@@ -85,12 +84,8 @@ async function init() {
     chrome.storage.local.get(['session', 'burst'])
   ]);
   session = storedSession;
-  burst = storedBurst;
-  baseCapStored = cap;
   const { active, remainingMs } = sessionState(session);
-  const liveCap = effectiveLiveCap({ baseCap: cap, session, burst });
-  const burstEligible = canStartBurst({ burst, session, baseCap: cap });
-  $('burstBtn').hidden = !burstEligible.ok;
+  const liveCap = effectiveLiveCap({ baseCap: cap, session, burst: storedBurst });
   me = await chrome.tabs.getCurrent();
   const allTabs = await countableTabs();
   const decision = evaluateInterceptState({
@@ -101,6 +96,7 @@ async function init() {
     fromNewTab,
     liveCap
   });
+  $('burstBtn').hidden = !canStartBurst({ burst: storedBurst, session, baseCap: cap, open: decision.openCount }).ok;
   liveCapShown = liveCap;
   if (active) sessionLine = `focus session - ${formatRemaining(remainingMs)} left`;
   renderMeta(decision.openCount);
@@ -336,6 +332,7 @@ function confirmThen(btn, label, fn) {
 
 async function queueIt() {
   if (acting || !hasTarget) return;
+  stopBreath();
   await rampPending;
   if (acting || !queueArmed) return;
   acting = true;
@@ -350,6 +347,7 @@ async function queueIt() {
 
 async function laterIt() {
   if (acting || !hasTarget) return;
+  stopBreath();
   await rampPending;
   if (acting || !queueArmed) return;
   acting = true;
@@ -364,6 +362,7 @@ async function laterIt() {
 
 async function goBack() {
   if (acting) return;
+  stopBreath();
   acting = true;
   const note = cleanThing($('intent').value);
   await logIntent();
@@ -388,6 +387,7 @@ function hideTabs() {
 
 async function showTabs() {
   if (acting || listShown) return;
+  stopBreath();
   listShown = true;
   await logIntent();
   const tabs = await countableTabs();
@@ -417,6 +417,7 @@ async function showTabs() {
     btn.appendChild(host);
     btn.addEventListener('click', async () => {
       if (acting) return;
+      stopBreath();
       acting = true;
       btn.disabled = true;
       try {
@@ -495,26 +496,62 @@ $('queueBtn').addEventListener('click', queueIt);
 $('backBtn').addEventListener('click', goBack);
 $('laterBtn').addEventListener('click', laterIt);
 $('closeBtn').addEventListener('click', showTabs);
-$('burstBtn').addEventListener('click', async () => {
+async function readyBurst(reason) {
+  const { cap, session: latestSession, burst } = await chrome.storage.local.get({ cap: 7, session: null, burst: null });
+  const open = (await countableTabs()).filter((t) => t.id !== me.id).length;
+  return prepareBurst({ reason, burst, session: latestSession, baseCap: cap, open });
+}
+
+function burstNote(text) {
+  $('burstNote').textContent = text;
+  $('burstNote').hidden = !text;
+}
+
+function stopBreath() {
+  if (!cancelBreath) return false;
+  cancelBreath();
+  cancelBreath = null;
+  $('burstBtn').textContent = '30m Research Burst';
+  burstNote('');
+  announce('Research Burst cancelled');
+  return true;
+}
+
+async function openBurst(reason) {
+  cancelBreath = null;
   if (acting) return;
-  const check = canStartBurst({ burst, session, baseCap: baseCapStored });
-  if (!check.ok) {
-    $('whereto').textContent = check.reason;
-    $('whereto').hidden = false;
-    return;
-  }
-  const reasonText = $('intent').value.trim();
-  const created = createBurst({ reason: reasonText });
-  if (!created.ok) {
-    $('whereto').textContent = created.error;
-    $('whereto').hidden = false;
-    $('intent').focus();
+  const ready = await readyBurst(reason);
+  if (acting) return;
+  if (!ready.ok) {
+    $('burstBtn').textContent = '30m Research Burst';
+    burstNote(ready.error);
+    announce(ready.error);
     return;
   }
   acting = true;
-  await chrome.storage.local.set({ burst: created.burst });
-  announce('Research Burst active for 30 minutes at cap 15');
+  await chrome.storage.local.set({ burst: ready.burst });
+  announce(`Research Burst active for 30 minutes at cap ${ready.burst.cap}`);
   passThrough();
+}
+
+$('burstBtn').addEventListener('click', async () => {
+  if (acting || stopBreath()) return;
+  const reason = $('intent').value.trim();
+  const ready = await readyBurst(reason);
+  if (acting || cancelBreath) return;
+  if (!ready.ok) {
+    burstNote(ready.error);
+    announce(ready.error);
+    $('intent').focus();
+    return;
+  }
+  $('burstBtn').textContent = 'Cancel burst';
+  announce(`Breathe. The burst opens in ${BURST_BREATH_SECONDS} seconds. Escape cancels.`);
+  cancelBreath = breathe(
+    BURST_BREATH_SECONDS,
+    (left) => burstNote(`Breathe. The burst opens in ${left}s. Esc cancels.`),
+    () => openBurst(reason)
+  );
 });
 
 function toggleMore() {
@@ -532,6 +569,7 @@ document.addEventListener('keydown', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Escape' && stopBreath()) return;
   if (skipAnim) {
     skipAnim();
     return;

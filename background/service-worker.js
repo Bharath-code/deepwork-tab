@@ -1,6 +1,6 @@
 import { nextWake } from '../lib/snooze.js';
 import { effectiveCap, sessionState } from '../lib/session.js';
-import { burstState, effectiveLiveCap } from '../lib/burst.js';
+import { burstState, effectiveLiveCap, isNewBurst } from '../lib/burst.js';
 import { RULE_DEFAULTS, countedTabs, windowQueryFor, isExemptUrl, inWorkHours } from '../lib/rules.js';
 import { queueAfterAdd, titleFor, queueCurrentPlan } from '../lib/queue.js';
 import { loosened, easeCap } from '../lib/habit.js';
@@ -401,7 +401,10 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
   if (changes.session) syncSlackFocus(changes.session.newValue);
   if (changes.queue) rescheduleSnooze();
-  if (changes.burst) scheduleBurstEnd();
+  if (changes.burst) {
+    scheduleBurstEnd();
+    if (isNewBurst(changes.burst.oldValue, changes.burst.newValue)) logEvent('loosen');
+  }
   if (changes.rituals || changes.schedule) scheduleShutdown();
   const capRaised = changes.cap && changes.cap.oldValue != null && changes.cap.newValue > changes.cap.oldValue;
   const disabled = changes.enabled && changes.enabled.oldValue === true && changes.enabled.newValue === false;

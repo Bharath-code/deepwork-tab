@@ -29,7 +29,7 @@ Everything below either builds one of those or is gated until it can be paid for
 
 **Held moments per weekly active user (HM/WAU).**
 
-- *Held moment* = an intercept **not followed by loosening** within 10 minutes. Loosening means raising the cap, turning enforcement off, or adding an exemption, all of which pass through the 60-second delay gate. The intercept has no "open anyway" button: its exits (queue, go back, swap one tab for another) all keep the cap, so loosening is the only way the pause loses.
+- *Held moment* = an intercept **not followed by loosening** within 10 minutes. Loosening means raising the cap, turning enforcement off, or adding an exemption, all of which pass through the 60-second delay gate, or starting a Research Burst, which takes a typed reason and a 15-second breath (5 extra tabs, twice a day). The intercept has no "open anyway" button: its exits (queue, go back, swap one tab for another) all keep the cap, so loosening is the only way the pause loses.
 - Outcomes are logged for the funnel, not the north star: `queued`, `back`, `swapped`, `abandoned`.
 - Why: it measures the job (an impulse met a pause and the pause won), not activity (installs, minutes, tabs).
 - **Guardrails:** D14 retention ≥10% (kill line, `README.md`), D30 retention, uninstall-survey reasons. A rising HM/WAU with falling D14 means the product is too punishing and needs fixing, not celebrating.
