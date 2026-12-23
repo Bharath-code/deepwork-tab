@@ -722,7 +722,7 @@ $('snapSaveBtn').addEventListener('click', async () => {
   const rules = await chrome.storage.local.get(RULE_DEFAULTS);
   const allTabs = await chrome.tabs.query(windowQueryFor(rules));
   const open = countedTabs(allTabs, rules);
-  const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const stamp = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   const snap = createSnapshot(`Workspace ${stamp}`, open);
   if (!snap) return;
   const { snapshots = [], queue = [], oneThing = null } = await chrome.storage.local.get(['snapshots', 'queue', 'oneThing']);

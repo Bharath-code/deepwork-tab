@@ -10,3 +10,4 @@ Run on the packed zip (`node tools/pack.mjs`, unzip to a clean folder, Load unpa
 - [ ] With a link at the cap, Q, C, M, Enter and `/` work without clicking first.
 - [ ] Setup: say no to the usage ping, then watch the service worker's Network tab: no requests to our server.
 - [ ] Screenshots in `store-listing/screenshots/` and `site/images/` match the build.
+- [ ] Read the current Chrome Web Store policy on replacing the new tab page and on search boxes. The blank-tab pause has a text box that builds Google search links. Unchecked so far.

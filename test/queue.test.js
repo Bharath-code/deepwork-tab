@@ -115,3 +115,13 @@ test('snapshots save deduplicated by name and never push an older one out', () =
   for (let i = 0; i < 13; i++) many = snapshotsAfterSave(many, createSnapshot(`s${i}`, [{ url: 'https://a.example' }], i));
   assert.equal(many.length, 13);
 });
+
+test('an item that aged into someday returns to today when shelved again, not on a go-back', () => {
+  const day = 86_400_000;
+  const aged = [{ url: 'https://a.example', title: 'a', ts: 0, bucket: 'today' }];
+  const shelved = queueAfterAdd(aged, { url: 'https://a.example', ts: 30 * day });
+  assert.equal(bucketOf(shelved[0], 30 * day), 'today');
+  const back = queueAfterAdd(aged, { url: 'https://a.example', ts: 30 * day, bucket: 'someday', note: 'later' });
+  assert.equal(bucketOf(back[0], 30 * day), 'someday');
+  assert.equal(back[0].note, 'later');
+});

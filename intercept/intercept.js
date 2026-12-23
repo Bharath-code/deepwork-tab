@@ -1,5 +1,5 @@
 import { sessionState, formatRemaining } from '../lib/session.js';
-import { BURST_BREATH_SECONDS, breathe, canStartBurst, effectiveLiveCap, prepareBurst } from '../lib/burst.js';
+import { BURST_BREATH_SECONDS, MIN_BURST_REASON, breathe, canStartBurst, effectiveLiveCap, prepareBurst } from '../lib/burst.js';
 import { interceptsFor, rampDelayMs } from '../lib/ramp.js';
 import { isPro } from '../lib/entitlement.js';
 import { queueAfterAdd, titleFor } from '../lib/queue.js';
@@ -73,6 +73,7 @@ async function logEvent(eventType, domain = '', value = '') {
 let me = null;
 let session = null;
 let cancelBreath = null;
+let burstAsked = false;
 
 async function init() {
   document.documentElement.dataset.phase = dayPhase();
@@ -277,7 +278,9 @@ function passThrough(action = null) {
       ? { type: 'navigate', url: 'chrome://newtab/' }
       : { type: 'close' });
   if (next.type === 'navigate') {
-    location.replace(next.url);
+    // A page cannot navigate itself to chrome://; the tabs API can.
+    if (next.url.startsWith('chrome:')) chrome.tabs.update(me.id, { url: next.url });
+    else location.replace(next.url);
   } else {
     closeSelf();
   }
@@ -565,6 +568,7 @@ $('burstBtn').addEventListener('click', async () => {
   const ready = await readyBurst(reason);
   if (acting || cancelBreath) return;
   if (!ready.ok) {
+    burstAsked = reason.length < MIN_BURST_REASON;
     burstNote(ready.error);
     announce(ready.error);
     $('intent').focus();
@@ -603,6 +607,7 @@ document.addEventListener('keydown', (e) => {
   const typing = e.target === $('intent');
   if (e.key === 'Escape') {
     if (typing) {
+      burstAsked = false;
       $('intent').blur();
     } else if (listShown) {
       hideTabs();
@@ -612,8 +617,11 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (typing) {
-    if (e.key === 'Enter') {
-      if (hasTarget) queueIt();
+    if (e.key === 'Enter' && !cancelBreath) {
+      if (burstAsked) {
+        burstAsked = false;
+        $('burstBtn').click();
+      } else if (hasTarget) queueIt();
       else if (fromNewTab) shelveTyped();
     }
     return;

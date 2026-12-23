@@ -21,7 +21,7 @@
     },
     "teamQuietHours": {
       "type": "object",
-      "title": "Team quiet hours schedule",
+      "title": "Managed quiet hours schedule",
       "properties": {
         "on": { "type": "boolean" },
         "days": { "type": "array", "items": { "type": "integer" } },
@@ -31,8 +31,8 @@
     },
     "teamLicenseToken": {
       "type": "string",
-      "title": "Team offline ECDSA license key",
-      "description": "Pre-provisions Pro/Team features across managed browsers without individual key pasting."
+      "title": "Offline license key for managed browsers",
+      "description": "Pre-provisions Pro features across managed browsers without individual key pasting."
     }
   }
 }

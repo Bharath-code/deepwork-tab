@@ -26,7 +26,7 @@ Public invoices re-checked 2026-09-05 (`RESEARCH.md`): one sec Pro $19.99/yr, Fr
 
 ## Price points
 
-- **$39 once** for Pro. One price, no subscription, no launch or founding tier. Decided 2026-12-23, replacing the earlier $29/yr and $59 lifetime plan.
+- **$39 once** for Pro. One price, no subscription, no launch or founding tier. Proposed 2026-12-23, pending founder confirmation; replaces the earlier $29/yr and $59 lifetime plan.
 - Anyone who reserved at the old $19/yr founding price was promised it for as long as they keep it; honour those by hand.
 
 ## Sequencing
