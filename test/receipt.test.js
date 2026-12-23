@@ -8,8 +8,10 @@ const log = [
   { type: 'intercept', ts: NOW - 1000, domain: 'youtube.com' },
   { type: 'intercept', ts: NOW - 2000, domain: 'youtube.com' },
   { type: 'queue', ts: NOW - 3000, domain: 'youtube.com' },
+  { type: 'outcome', ts: NOW - 3000, value: 'queued' },
   { type: 'intercept', ts: NOW - DAY, domain: 'news.example' },
   { type: 'queue', ts: NOW - DAY, domain: 'news.example' },
+  { type: 'outcome', ts: NOW - DAY, value: 'queued' },
   { type: 'intercept', ts: NOW - 8 * DAY, domain: 'old.example' }
 ];
 
@@ -56,6 +58,29 @@ test('events older than seven days are excluded everywhere', () => {
   const { topDomains, byDay } = fullSummary(log, NOW);
   assert.ok(!topDomains.some((d) => d.domain === 'old.example'));
   assert.equal(byDay.reduce((a, b) => a + b, 0), 3);
+});
+
+test('tabs saved by hand or on the way back never count as shelved pauses or distractions', () => {
+  const week = [
+    { type: 'intercept', ts: NOW - 10, domain: 'a.example' },
+    { type: 'queue', ts: NOW - 9, domain: 'docs.example' },
+    { type: 'queue', ts: NOW - 8, domain: 'docs.example' },
+    { type: 'queue', ts: NOW - 7, domain: 'docs.example' },
+    { type: 'outcome', ts: NOW - 6, value: 'back' }
+  ];
+  const s = fullSummary(week, NOW);
+  assert.equal(s.queued, 0);
+  assert.equal(s.queueRate, 0);
+  assert.equal(s.top, 'a.example');
+});
+
+test('the shelf rate never passes 100 percent', () => {
+  const week = [
+    { type: 'intercept', ts: NOW - 10 },
+    { type: 'outcome', ts: NOW - 9, value: 'queued' },
+    { type: 'outcome', ts: NOW - 8, value: 'queued' }
+  ];
+  assert.equal(fullSummary(week, NOW).queueRate, 100);
 });
 
 test('shareText lists only the lines worth posting, with the ref link', () => {
