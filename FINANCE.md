@@ -2,6 +2,20 @@
 
 *Prepared 2026-08-08. All forward figures are projections under stated assumptions, not results.*
 
+> **Amendment, 2026-12-23: Pro is $39 once** (on the live site; pending founder confirmation in `PRICING.md`). The analysis below models $29/yr and a $59 lifetime, and is kept as written. Where they differ, use this:
+>
+> | Metric | $39 once | Was ($29/yr) |
+> |---|---|---|
+> | Net per customer (~7.8% MoR fees) | **~$36, once** | $26.97 a year |
+> | Lifetime value | **~$36** | ~$74 |
+> | Max CAC at 3:1 | **~$12** | ~$25 |
+> | Paid-ads overshoot at $6,667 CAC | **~555×** | ~265× |
+> | Customers to cover < $80/yr cash cost | 3 a year | 3 |
+> | Customers to cover ~$6,000 sunk time | ~167 (~11,100 installs at 1.5%) | ~207 |
+> | 60 payers, gross / net | $2,340 / ~$2,160 | $1,740 |
+>
+> Nothing renews, so each year's revenue needs that year's new buyers. §5.2 (restore the $59 lifetime) and roadmap item 5 are superseded.
+
 ## Legend
 | Symbol | Meaning |
 |--------|---------|
@@ -317,7 +331,7 @@ Holding that list caps the business at roughly the §1.4 figure and is **entirel
 | 2 | Capture 5 screenshots @1280×800 + 30s recording | this week |
 | 3 | Add keywords to CWS title/short description (§4.5) | before submit |
 | 4 | **Lemon Squeezy checkout + licence-key delivery, replacing the `mailto:`** | before submit |
-| 5 | Restore the $59 lifetime link on the pricing page | before submit |
+| 5 | ~~Restore the $59 lifetime link~~ superseded: one price, $39 once | - |
 | 6 | Buy a real domain; move off `*.workers.dev` | before launch |
 | 7 | Submit listing | **hard gate: nothing below starts until approved** |
 | 8 | Record the $19 reservation list in-repo | this week |

@@ -125,3 +125,8 @@ test('an item that aged into someday returns to today when shelved again, not on
   assert.equal(bucketOf(back[0], 30 * day), 'someday');
   assert.equal(back[0].note, 'later');
 });
+
+test('a snapshot keeps every web tab, however many are open', () => {
+  const tabs = Array.from({ length: 25 }, (_, i) => ({ url: `https://s${i}.example`, title: `S${i}` }));
+  assert.equal(createSnapshot('Big', tabs, 1).tabs.length, 25);
+});

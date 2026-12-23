@@ -11,7 +11,7 @@ mkdir -p "$OUT"
 enc() { node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$1"; }
 shot() {
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars --window-size=1280,800 \
-    --blink-settings=preferredColorScheme=1 --virtual-time-budget=5000 \
+    --blink-settings=preferredColorScheme=1 --force-prefers-reduced-motion --virtual-time-budget=8000 \
     --screenshot="$OUT/$1.png" "$BASE$2" >/dev/null 2>&1
   echo "Captured $1.png"
 }
@@ -25,3 +25,9 @@ shot 3-gate "/tools/preview/frame.html?mode=page&src=$(enc '/options/options.htm
 shot 4-week "/tools/preview/frame.html?mode=popup&src=$(enc '/popup/popup.html')&kicker=$(enc 'Your week')&title=$(enc 'See the pauses that held.')&sub=$(enc 'Pauses, shelved links and your busiest hours, counted only on your device.')&s=$(enc '{"queue":[]}')"
 
 shot 5-cap "/tools/preview/frame.html?mode=page&scale=0.78&src=$(enc '/welcome/welcome.html')&kicker=$(enc '60-Second Setup')&title=$(enc 'Pick a number. Hold the line.')&sub=$(enc 'Start at 7 or ease down from 15 one tab per day. Zero accounts, zero telemetry by default.')&s=$(enc '{"onboarded":false,"onboardStep":"cap"}')"
+
+"$CHROME" --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 \
+  --blink-settings=preferredColorScheme=1 --force-prefers-reduced-motion --virtual-time-budget=8000 \
+  --screenshot="$ROOT/store-listing/promo/og-cover-1200x630.png" "$BASE/tools/preview/og.html" >/dev/null 2>&1
+cp "$ROOT/store-listing/promo/og-cover-1200x630.png" "$ROOT/site/images/og-cover.png"
+echo "Captured og-cover"

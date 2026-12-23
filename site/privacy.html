@@ -19,9 +19,9 @@
 
       <p>No browsing history leaves your machine. DeepWork Tab reads your open tabs, shelf notes, snapshots, and trigger insights locally using Chrome's <code>storage.local</code>. Tab titles, URLs, and anything you type stay strictly on your device.</p>
 
-      <p>At setup the extension asks whether it may send one anonymous daily ping so we can measure Day 14 retention. If you say no, it sends us nothing. If you say yes, it sends a random install ID and the current date to our Cloudflare Worker stored in Cloudflare D1. Turning it off in Settings asks the server to delete that ID and generates a fresh local ID.</p>
+      <p>At setup the extension asks whether it may send one anonymous daily ping so we can measure Day 14 retention. If you say no, it sends us nothing. If you say yes, it sends a random install ID and the current date to our Cloudflare Worker, which stores them on Cloudflare. Turning it off in Settings asks the server to delete that ID and generates a fresh local ID.</p>
 
-      <p>Text you type on a blank tab's pause page can be shelved as an address or a Google search link. It goes nowhere until you open it. The only other requests the extension causes are ones you set up yourself (the accountability webhook below) and the short page on our site that opens if you uninstall.</p>
+      <p>Text you type on a blank tab's pause page is shelved only if it is a web address. It goes nowhere until you open it. The only other requests the extension causes are ones you set up yourself (the accountability webhook below) and the short page on our site that opens if you uninstall.</p>
 
       <p>Permissions the extension requests and why:</p>
       <ul>
@@ -36,6 +36,8 @@
       <p><strong>Local Markdown Vault</strong> writes directly to a file you choose on your computer using the browser File System Access API. No file contents pass through our servers.</p>
 
       <p><strong>Opt-in Accountability Pact</strong> is disabled by default. If you configure a personal Slack or Discord webhook URL, loosening your limit during work hours sends a short text notice containing zero URLs, domains, or browsing history.</p>
+
+      <p><strong>Launch list.</strong> If you type your email into the form on this site, we store the address and the date on Cloudflare, send one email when the extension ships, and use it for nothing else. It is not linked to your install ID. To have it removed, write to <a href="mailto:kumarbharath63@gmail.com">kumarbharath63@gmail.com</a>.</p>
 
       <p><strong>Payments and Licensing</strong> are processed by Dodo Payments as Merchant of Record. When a purchase succeeds, our Worker receives the Dodo webhook containing your email and plan to mint an offline ECDSA license key and deliver it by email. License verification inside the extension runs 100 percent offline.</p>
 

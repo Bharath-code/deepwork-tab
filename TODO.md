@@ -60,7 +60,6 @@ From the product teardown. One commit per group, so any group can be reverted.
 - Day-14 "how would you feel without it" question: needs a place to send answers.
 - Shelved items later reopened: add with the day-14 reading.
 - Kill-line denominator (installs or opted-in installs): founder's definition.
-- Re-shooting store screenshots: after this UI settles. **The current ones are out of date.**
 
 ### Founder only
 - [x] Worker and site deploy, `dist/` zip rebuild, store screenshots (2026-12-23)
@@ -74,7 +73,8 @@ From the product teardown. One commit per group, so any group can be reverted.
 - [ ] **Buy `deepworktab.com`** (+ `.app` optional; both unregistered per registry RDAP on 2026-10-12). Unblocks licensing plan Task 0.1, canonical tags, share card
 - [ ] Decide by Oct 22: land DESIGN_V2 P0–P3 (~3.5 days) for the screenshots, or submit v0.3.0 as is. `icons/` switches to `brand/png/` with P0
 - [ ] Answer the rest of DESIGN_V2 §16: theme default · rituals opt-in · Queue → Shelf
-- [ ] 5 screenshots + 30s recording → submit listing
+- [x] 5 screenshots (`store-listing/screenshots/`, 2026-12-23)
+- [ ] 30s recording (optional) → submit listing
 - [ ] Payments: licensing plan Phase 1 (`docs/superpowers/plans/2026-10-12-licensing-backend.md`) supersedes the "Lemon Squeezy, ~30 min" item below
 
 ## Behavioral canon (added 2026-10-12, from `docs/MASTER_PLAN.md` §1 + `docs/DESIGN_V2.md` §2.3)
@@ -170,7 +170,7 @@ The product is finished and unsold. Everything here beats another feature.
 - [x] Three SEO pages — `vs-freedom`, `too-many-tabs-open`, `adhd-too-many-tabs`
 - [x] **Pay the $5, create the Chrome developer account**
 - [ ] 5 screenshots @1280×800 + the 30s recording (`store-listing/listing.md` has the shot list and order)
-- [ ] Lemon Squeezy: $29/yr + $59 lifetime products, licence-key email, replace all `mailto:` links
+- [ ] Checkout: one $39 one-time product and licence-key email (supersedes $29/yr + $59 lifetime)
 - [ ] Buy the domain (`deepworktab.com`, see Now); update the four canonical tags and the Worker URL
 - [ ] Submit the listing
 - [ ] Record the $19 founding reservations in-repo before the inbox loses them (`PRICING.md` promises them that price)
