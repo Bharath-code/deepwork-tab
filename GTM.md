@@ -2,6 +2,8 @@
 
 *Written 2026-08-08 for a first-time marketer who is a strong engineer. Companion to `FINANCE.md`. Continue-or-kill and competitor-by-job map: `RESEARCH.md` (2026-09-05) — call is continue, ship, do not rebuild.*
 
+> **Amendment, 2026-12-23: Pro is $39 once** (pending founder confirmation in `PRICING.md`). Figures below that use $29/yr or a $59 lifetime are the earlier plan; see the amendment at the top of `FINANCE.md`.
+
 Read §1 and §2 before anything else. If you only do §10, you will still be ahead of where you are today.
 
 ---
@@ -330,9 +332,9 @@ Review monthly, not daily. Daily numbers on a pre-launch product cause thrash.
 Do these in order. Do not read another growth article until day 7 is done.
 
 - [ ] **Day 1** — ~~Pay the $5, create the Chrome developer account~~ (done). Capture the 5 screenshots + 30s recording.
-- [ ] **Day 2** — Lemon Squeezy account, $29/yr product, $59 lifetime product, licence-key email. Replace the `mailto:` links.
+- [ ] **Day 2** — Payment account, one $39 one-time product, licence-key email. Point the site button at the checkout.
 - [ ] **Day 3** — Rewrite the store listing per §4. Buy the domain, point it at the Worker.
-- [ ] **Day 4** — Restore the $59 lifetime on the pricing page. Add the email capture. Record the $19 reservation list in-repo.
+- [ ] **Day 4** — ~~Restore the $59 lifetime~~ (one price now). ~~Add the email capture~~ (done). Record the $19 reservation list in-repo.
 - [ ] **Day 5** — Submit the listing. Write the metrics sheet (§8). Write the Show HN draft in your own words.
 - [ ] **Day 6** — Write rung 1 of §7: your own numbers, honestly, including what didn't work.
 - [ ] **Day 7** — Write three §6 pages: `/vs/freedom`, `/too-many-tabs-open`, `/adhd-too-many-tabs`.
