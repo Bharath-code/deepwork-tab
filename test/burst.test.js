@@ -132,3 +132,9 @@ test('a cancelled breath never finishes', (t) => {
   t.mock.timers.tick(20000);
   assert.equal(done, 0);
 });
+
+test('a burst is refused when it would pass the cap an organization enforces', () => {
+  assert.equal(canStartBurst({ baseCap: 7, open: 7, ceiling: 10 }).ok, false);
+  assert.equal(prepareBurst({ reason: 'release day', baseCap: 7, open: 7, ceiling: 10 }).ok, false);
+  assert.equal(canStartBurst({ baseCap: 5, open: 5, ceiling: 10 }).ok, true);
+});

@@ -401,7 +401,7 @@ async function restoreItem(item, index, li) {
   $('swap').hidden = false;
   const list = $('swapTabs');
   list.replaceChildren();
-  const candidates = tabs.slice().sort((a, b) => (a.lastAccessed || 0) - (b.lastAccessed || 0));
+  const candidates = countedTabs(tabs, rules).sort((a, b) => (a.lastAccessed || 0) - (b.lastAccessed || 0));
   for (const t of candidates) {
     const li = document.createElement('li');
     const btn = document.createElement('button');
@@ -643,12 +643,12 @@ function burstHint(text) {
 }
 
 async function burstContext() {
-  const [{ cap, session, burst }, rules] = await Promise.all([
-    chrome.storage.local.get({ cap: 7, session: null, burst: null }),
+  const [{ cap, session, burst, capCeiling: ceiling }, rules] = await Promise.all([
+    chrome.storage.local.get({ cap: 7, session: null, burst: null, capCeiling: null }),
     chrome.storage.local.get(RULE_DEFAULTS)
   ]);
   const open = countedTabs(await chrome.tabs.query(windowQueryFor(rules)), rules).length;
-  return { baseCap: cap, session, burst, open };
+  return { baseCap: cap, session, burst, open, ceiling };
 }
 
 function closeBurstForm() {

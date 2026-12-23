@@ -79,9 +79,9 @@ async function init() {
   document.documentElement.dataset.phase = dayPhase();
   $('headline').textContent = pickHeadline();
 
-  const [{ cap, reason, enabled, oneThing }, { session: storedSession = null, burst: storedBurst = null }] = await Promise.all([
+  const [{ cap, reason, enabled, oneThing }, { session: storedSession = null, burst: storedBurst = null, capCeiling: ceiling = null }] = await Promise.all([
     chrome.storage.local.get({ cap: 7, reason: '', enabled: true, oneThing: null }),
-    chrome.storage.local.get(['session', 'burst'])
+    chrome.storage.local.get(['session', 'burst', 'capCeiling'])
   ]);
   session = storedSession;
   const { active, remainingMs } = sessionState(session);
@@ -96,7 +96,7 @@ async function init() {
     fromNewTab,
     liveCap
   });
-  $('burstBtn').hidden = !canStartBurst({ burst: storedBurst, session, baseCap: cap, open: decision.openCount }).ok;
+  $('burstBtn').hidden = !canStartBurst({ burst: storedBurst, session, baseCap: cap, open: decision.openCount, ceiling }).ok;
   liveCapShown = liveCap;
   if (active) sessionLine = `focus session - ${formatRemaining(remainingMs)} left`;
   renderMeta(decision.openCount);
@@ -497,9 +497,9 @@ $('backBtn').addEventListener('click', goBack);
 $('laterBtn').addEventListener('click', laterIt);
 $('closeBtn').addEventListener('click', showTabs);
 async function readyBurst(reason) {
-  const { cap, session: latestSession, burst } = await chrome.storage.local.get({ cap: 7, session: null, burst: null });
+  const { cap, session: latestSession, burst, capCeiling: ceiling } = await chrome.storage.local.get({ cap: 7, session: null, burst: null, capCeiling: null });
   const open = (await countableTabs()).filter((t) => t.id !== me.id).length;
-  return prepareBurst({ reason, burst, session: latestSession, baseCap: cap, open });
+  return prepareBurst({ reason, burst, session: latestSession, baseCap: cap, open, ceiling });
 }
 
 function burstNote(text) {

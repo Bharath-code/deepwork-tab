@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeManagedPolicy, mergeWithManaged } from '../lib/managed.js';
+import { sanitizeManagedPolicy, mergeWithManaged, capCeiling } from '../lib/managed.js';
 
 test('sanitizeManagedPolicy keeps valid GPO fields and drops malformed values', () => {
   const clean = sanitizeManagedPolicy({
@@ -33,4 +33,10 @@ test('mergeWithManaged enforces cap ceiling when enforceCap is true while allowi
   const stricterLocal = mergeWithManaged({ cap: 5, licenseToken: 'personal.key' }, managed);
   assert.equal(stricterLocal.cap, 5);
   assert.equal(stricterLocal.licenseToken, 'personal.key');
+});
+
+test('the cap ceiling exists only while the policy enforces one', () => {
+  assert.equal(capCeiling({ defaultCap: 8, enforceCap: true }), 8);
+  assert.equal(capCeiling({ defaultCap: 8 }), null);
+  assert.equal(capCeiling({}), null);
 });

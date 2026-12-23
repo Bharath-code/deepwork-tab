@@ -8,7 +8,7 @@ import { dayOf, oneThingDue, nextShutdownAt, shutdownDue } from '../lib/ritual.j
 import { lostIntercepts, rollup, shouldPing, forgottenIds } from '../lib/usage.js';
 import { isPro, clearEntitlementCache } from '../lib/entitlement.js';
 import { validateWebhookUrl, buildPactPayload } from '../lib/pact.js';
-import { mergeWithManaged, sanitizeManagedPolicy } from '../lib/managed.js';
+import { mergeWithManaged, sanitizeManagedPolicy, capCeiling } from '../lib/managed.js';
 import { consumeRestoringUrl } from '../lib/intercept.js';
 import { API_ORIGIN, UNINSTALL_URL } from '../shared/config.js';
 
@@ -65,6 +65,13 @@ async function readManagedPolicy() {
 
 async function applyManagedPolicy() {
   const managed = await readManagedPolicy();
+  const ceiling = capCeiling(managed);
+  if (ceiling == null) await chrome.storage.local.remove('capCeiling');
+  else {
+    const { burst = null } = await chrome.storage.local.get('burst');
+    const over = burstState(burst).active && burst.cap > ceiling;
+    await chrome.storage.local.set({ capCeiling: ceiling, ...(over ? { burst: { ...burst, endsAt: Date.now() - 1000 } } : {}) });
+  }
   if (!Object.keys(managed).length) return;
   const local = await chrome.storage.local.get({ ...DEFAULTS, ...RULE_DEFAULTS, licenseToken: '' });
   const merged = mergeWithManaged(local, managed);
