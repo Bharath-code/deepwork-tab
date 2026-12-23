@@ -197,7 +197,7 @@ async function render() {
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
     openBtn.className = 'peer-btn';
-    openBtn.textContent = 'Open';
+    openBtn.textContent = snap.tabs.length > 8 ? 'Open first 8' : 'Open';
     openBtn.addEventListener('click', async () => {
       const batch = snap.tabs.slice(0, 8);
       const { restoringUrls = [] } = await chrome.storage.local.get('restoringUrls');

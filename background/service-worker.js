@@ -191,7 +191,6 @@ function logEvent(type, domain = '', value = '') {
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   chrome.runtime.setUninstallURL(UNINSTALL_URL);
   chrome.action.setBadgeText({ text: '' });
-  if (reason === 'install') chrome.storage.session.set({ bootAt: 0 });
   if (reason === 'install') {
     await chrome.storage.local.set({
       installId: crypto.randomUUID(),
@@ -322,6 +321,8 @@ async function bootedAt() {
   await chrome.storage.session.set({ bootAt: now });
   return now;
 }
+
+bootedAt();
 
 let createChain = Promise.resolve();
 
