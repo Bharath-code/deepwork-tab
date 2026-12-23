@@ -33,11 +33,6 @@
       "type": "string",
       "title": "Team offline ECDSA license key",
       "description": "Pre-provisions Pro/Team features across managed browsers without individual key pasting."
-    },
-    "teamId": {
-      "type": "string",
-      "title": "Opaque team cohort ID",
-      "description": "Used only for opt-in k>=5 anonymized weekly focus counts."
     }
   }
 }

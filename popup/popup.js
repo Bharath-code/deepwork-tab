@@ -12,7 +12,7 @@ import {
 } from '../lib/queue.js';
 import { sessionState, formatRemaining } from '../lib/session.js';
 import { BURST_BREATH_SECONDS, breathe, burstState, canStartBurst, effectiveLiveCap, prepareBurst } from '../lib/burst.js';
-import { reclaimedFocus, detectPeakInsight } from '../lib/insights.js';
+import { detectPeakInsight } from '../lib/insights.js';
 import { RULE_DEFAULTS, countedTabs, windowQueryFor, inWorkHours } from '../lib/rules.js';
 import { streakDays, missedYesterday, phase, topFeeling, reofferDue, frogCollapsed, isStale } from '../lib/habit.js';
 import { cleanThing, finishThing, thingsDoneThisWeek } from '../lib/ritual.js';
@@ -78,9 +78,6 @@ function renderReceipt(weekLog, pro, streak) {
   $('upsell').hidden = pro;
   if (!hasAny) return;
   $('rIntercepts').textContent = intercepts;
-  const reclaimed = reclaimedFocus(weekLog);
-  $('rReclaimed').textContent = reclaimed.label;
-  $('rReclaimed').title = `Estimated ~12 minutes protected per held moment (${reclaimed.held} held)`;
   const insight = detectPeakInsight(weekLog);
   $('rInsightRow').hidden = !insight;
   if (insight) $('rInsightRow').textContent = insight.summary;

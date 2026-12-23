@@ -18,12 +18,12 @@ test('no install-time host access beyond the configured API worker', () => {
     '*://x.com/*',
     '*://www.reddit.com/*',
     '*://www.linkedin.com/*',
-    'https://slack.com/*',
     'https://hooks.slack.com/*',
     'https://discord.com/*'
   ]) {
     assert.ok(manifest.optional_host_permissions.includes(origin), `missing optional host ${origin}`);
   }
+  assert.ok(!manifest.optional_host_permissions.includes('https://slack.com/*'));
 });
 
 test('all extension HTML pages reference only existing bundled local assets', () => {

@@ -6,12 +6,10 @@ import { queueAfterAdd, titleFor, queueCurrentPlan } from '../lib/queue.js';
 import { loosened, easeCap } from '../lib/habit.js';
 import { dayOf, oneThingDue, nextShutdownAt, shutdownDue } from '../lib/ritual.js';
 import { lostIntercepts, rollup, shouldPing } from '../lib/usage.js';
-import { isPro, getEntitlement, clearEntitlementCache } from '../lib/entitlement.js';
+import { isPro, clearEntitlementCache } from '../lib/entitlement.js';
 import { validateWebhookUrl, buildPactPayload } from '../lib/pact.js';
 import { mergeWithManaged, sanitizeManagedPolicy } from '../lib/managed.js';
 import { consumeRestoringUrl } from '../lib/intercept.js';
-import { validateSlackToken, buildSlackFocusPayloads, buildSlackClearPayload } from '../lib/integrations.js';
-import { deriveMemberHash, buildTeamReportPayload, shouldSendTeamReport } from '../lib/team-report.js';
 import { API_ORIGIN, UNINSTALL_URL } from '../shared/config.js';
 
 const DEFAULTS = { cap: 7, enabled: true, reason: '', onboarded: true };
@@ -73,29 +71,6 @@ async function applyManagedPolicy() {
   await chrome.storage.local.set(merged);
 }
 
-async function syncSlackFocus(session) {
-  if (!(await isPro())) return;
-  const { slack = null } = await chrome.storage.local.get('slack');
-  if (!slack?.enabled || !slack?.token) return;
-  const check = validateSlackToken(slack.token);
-  if (!check.valid) return;
-  const st = sessionState(session);
-  const headers = {
-    Authorization: `Bearer ${check.token}`,
-    'Content-Type': 'application/json; charset=utf-8'
-  };
-  try {
-    if (st.active) {
-      const { profileBody, dndMinutes } = buildSlackFocusPayloads({ endsAt: session.endsAt });
-      await fetch('https://slack.com/api/users.profile.set', { method: 'POST', headers, body: JSON.stringify(profileBody) });
-      await fetch(`https://slack.com/api/dnd.setSnooze?num_minutes=${dndMinutes}`, { method: 'POST', headers: { Authorization: headers.Authorization } });
-      chrome.alarms.create('slack-clear', { when: session.endsAt });
-    } else {
-      await fetch('https://slack.com/api/users.profile.set', { method: 'POST', headers, body: JSON.stringify(buildSlackClearPayload()) });
-      await chrome.alarms.clear('slack-clear');
-    }
-  } catch {}
-}
 async function activeCap() {
   const [{ cap }, { session = null, burst = null }] = await Promise.all([
     cfg(),
@@ -221,7 +196,11 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') });
   }
   chrome.alarms.create('ping', { periodInMinutes: 360 });
-  if (reason === 'update') retireUnconsented();
+  if (reason === 'update') {
+    retireUnconsented();
+    chrome.storage.local.remove(['slack', 'teamId', 'lastTeamReportDay']);
+    chrome.alarms.clear('slack-clear');
+  }
   ensureStreak();
   applyManagedPolicy();
   syncYoutube();
@@ -399,7 +378,6 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
     clearEntitlementCache();
     syncYoutube();
   }
-  if (changes.session) syncSlackFocus(changes.session.newValue);
   if (changes.queue) rescheduleSnooze();
   if (changes.burst) {
     scheduleBurstEnd();
@@ -424,36 +402,6 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
 });
 
-async function sendTeamReportIfConfigured(day) {
-  if (!PING_URL) return;
-  const ent = await getEntitlement();
-  if (!ent.valid || ent.plan !== 'team') return;
-  const { teamId = '', installId = '', weekLog = [], lastTeamReportDay = '', licenseToken = '' } = await chrome.storage.local.get({
-    teamId: '',
-    installId: '',
-    weekLog: [],
-    lastTeamReportDay: '',
-    licenseToken: ''
-  });
-  if (!licenseToken || !shouldSendTeamReport({ teamId, lastTeamReportDay, today: day })) return;
-  const id = installId || crypto.randomUUID();
-  if (!installId) await chrome.storage.local.set({ installId: id });
-  const memberHash = await deriveMemberHash(id, teamId);
-  const payload = buildTeamReportPayload({ teamId, memberHash, weekLog });
-  if (!payload) return;
-  try {
-    const res = await fetch(`${PING_URL}/teams/report`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${licenseToken}`
-      },
-      body: JSON.stringify(payload)
-    });
-    if (res.ok) await chrome.storage.local.set({ lastTeamReportDay: day });
-  } catch {}
-}
-
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === 'snooze') {
     await rescheduleSnooze();
@@ -461,10 +409,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
   if (alarm.name === 'burst-end') {
     await scheduleBurstEnd();
-    return;
-  }
-  if (alarm.name === 'slack-clear') {
-    await syncSlackFocus(null);
     return;
   }
   if (alarm.name === 'shutdown' || alarm.name === 'shutdown-later') {
@@ -480,7 +424,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   await flushForget();
   const state = await chrome.storage.local.get(['telemetry', 'installId', 'lastPing']);
   const day = new Date().toISOString().slice(0, 10);
-  await sendTeamReportIfConfigured(day);
   if (!shouldPing(state, day)) return;
   try {
     await post('/', { id: state.installId, day });

@@ -8,16 +8,14 @@ test('sanitizeManagedPolicy keeps valid GPO fields and drops malformed values', 
     enforceCap: true,
     exemptDomains: ['https://jira.company.com/browse', 'bad host', 'docs.company.com'],
     teamQuietHours: { on: true, days: [1, 2, 3, 4, 5], start: '09:30', end: '12:00' },
-    teamLicenseToken: 'aaaabbbbccccddddeeee.ffffgggghhhhiiiijjjj',
-    teamId: 'acme_eng_01'
+    teamLicenseToken: 'aaaabbbbccccddddeeee.ffffgggghhhhiiiijjjj'
   });
   assert.equal(clean.defaultCap, 8);
   assert.equal(clean.enforceCap, true);
   assert.deepEqual(clean.exemptDomains, ['jira.company.com', 'docs.company.com']);
   assert.equal(clean.teamQuietHours.start, '09:30');
-  assert.equal(clean.teamId, 'acme_eng_01');
 
-  assert.deepEqual(sanitizeManagedPolicy({ defaultCap: 999, teamId: 'bad id!', teamQuietHours: { on: true, start: '99:00', end: '10:00' } }), {});
+  assert.deepEqual(sanitizeManagedPolicy({ defaultCap: 999, teamQuietHours: { on: true, start: '99:00', end: '10:00' } }), {});
 });
 
 test('mergeWithManaged enforces cap ceiling when enforceCap is true while allowing stricter local caps', () => {

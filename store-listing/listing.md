@@ -90,7 +90,7 @@ The complete core habit is free, permanently:
   · Zero-server local Markdown vault mirror (sync directly to an .md file on
     your disk)
   · Reason recall: reopening a domain you excused before shows what you wrote
-  · Quiet streak counter, local weekly receipt with reclaimed focus hours,
+  · Quiet streak counter, local weekly receipt with held pauses,
     peak distraction window, and shareable studio card
   · Optional Slack or Discord Accountability Pact webhook (zero URLs shared)
 
@@ -105,17 +105,14 @@ machine using public-key cryptography — no account and no recurring fee:
     YouTube, X, Reddit, and LinkedIn (direct links and search still work;
     per-site permissions requested only when you opt in)
   · Stuck ramp — slows escape on domains you keep reopening repeatedly
-  · Slack Focus Auto-Shield — optionally set your Slack status to deep work
-    and enable Do Not Disturb while an Ultra Focus session runs
   · Full weekly breakdown — 7-day trend chart, shelf rate, and top 3
     distracting domains
 
 
-TEAMS & CHROME ENTERPRISE
+MANAGED CHROME
 
-DeepWork Tab supports Chrome Enterprise managed policies (storage.managed) so
-IT admins can deploy standard work-hour caps across managed browsers without
-collecting any employee browsing history or URLs.
+IT admins can set a cap, work hours and allowed sites with a Chrome managed
+policy (storage.managed). Nothing is reported back.
 
 
 PRIVACY — the whole story, not a summary
@@ -147,7 +144,7 @@ Regenerated in Warm Daylight Studio light mode via `./tools/preview/shots.sh`:
 | 1 | `1-intercept.png` | The full-page Daylight Studio intercept with reason box, Research Burst valve, and calm actions |
 | 2 | `2-shelf.png` | The toolbar popup GTD shelf with Today / Snoozed / Someday tabs and one-click restore |
 | 3 | `3-gate.png` | The 60-second Breath Minute delay gate showing the user's own words |
-| 4 | `4-week.png` | The weekly receipt with reclaimed focus hours and peak distraction window |
+| 4 | `4-week.png` | The weekly receipt with held pauses and peak distraction window |
 | 5 | `5-cap.png` | The onboarding cap dial ("Seven is a guess. Pick your own.") |
 
 **30-second video recording:** hit the cap → intercept appears → type a reason → shelve it → open popup → restore the tab. No narration needed, no music, no titles. One continuous take.

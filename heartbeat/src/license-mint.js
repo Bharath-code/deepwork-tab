@@ -155,30 +155,3 @@ export function parseDodoOrder(event, nowMs = Date.now()) {
   const paymentId = String(data?.payment_id || data?.subscription_id || '');
   return { email, plan, exp, paymentId, eventType: type };
 }
-
-/**
- * Verify a signed ECDSA P-256 license token for team reporting authorization.
- * Requires valid signature, non-expired timestamp, and plan === 'team'.
- */
-export async function verifyTeamLicenseToken(token, publicJwk = DEFAULT_PUBLIC_KEY_JWK, nowMs = Date.now()) {
-  try {
-    const parts = String(token || '').trim().split('.');
-    if (parts.length !== 2 || !parts[0] || !parts[1]) return { ok: false, reason: 'malformed_token' };
-    const jwk = typeof publicJwk === 'string' ? JSON.parse(publicJwk) : publicJwk;
-    const payloadBytes = fromB64u(parts[0]);
-    const sigBytes = fromB64u(parts[1]);
-    const key = await crypto.subtle.importKey('jwk', jwk, EC_ALG, false, ['verify']);
-    const validSig = await crypto.subtle.verify(EC_SIG, key, sigBytes, payloadBytes);
-    if (!validSig) return { ok: false, reason: 'invalid_signature' };
-
-    const data = JSON.parse(new TextDecoder().decode(payloadBytes));
-    if (data?.p !== 'team') return { ok: false, reason: 'team_plan_required' };
-    if (data.exp != null) {
-      const exp = Number(data.exp);
-      if (!Number.isFinite(exp) || exp <= nowMs) return { ok: false, reason: 'token_expired' };
-    }
-    return { ok: true, email: String(data?.e || '') };
-  } catch {
-    return { ok: false, reason: 'verification_failed' };
-  }
-}

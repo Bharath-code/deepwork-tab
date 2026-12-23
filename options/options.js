@@ -4,7 +4,6 @@ import { missedYesterday, streakDays } from '../lib/habit.js';
 import { RULE_DEFAULTS, countedTabs, windowQueryFor, parseDomains, rulesLoosen } from '../lib/rules.js';
 import { BREATH_SECONDS, CYCLE, INHALE, breathCaption, breathClock, announceAt, describeChange } from '../lib/breath.js';
 import { validateWebhookUrl } from '../lib/pact.js';
-import { validateSlackToken } from '../lib/integrations.js';
 import { sanitizeManagedPolicy } from '../lib/managed.js';
 import { getVaultStatus, connectVaultFile, disconnectVaultFile, syncVaultNow } from '../shared/vault-sync.js';
 
@@ -36,15 +35,12 @@ async function load() {
     reason: '',
     rituals: { oneThing: false, shutdown: false },
     pact: { enabled: false, url: '' },
-    slack: { enabled: false, token: '' },
     ...RULE_DEFAULTS
   });
   $('ritualOne').checked = !!current.rituals.oneThing;
   $('ritualShut').checked = !!current.rituals.shutdown;
   $('pactOn').checked = !!current.pact?.enabled;
   $('pactUrl').value = current.pact?.url || '';
-  $('slackOn').checked = !!current.slack?.enabled;
-  $('slackToken').value = current.slack?.token || '';
   $('reason').value = current.reason;
   $('exemptPinned').checked = current.exemptPinned;
   $('countPopups').checked = current.countPopups !== false;
@@ -146,34 +142,12 @@ $('saveBtn').addEventListener('click', async () => {
   }
   $('pactMsg').textContent = '';
 
-  const slackVisible = !$('slackCard')?.hidden;
-  const slackEnabled = slackVisible ? $('slackOn').checked : !!current.slack?.enabled;
-  const slackRaw = slackVisible ? $('slackToken').value.trim() : (current.slack?.token || '');
-  let slackToken = slackRaw;
-  if (slackVisible && slackEnabled) {
-    const sc = validateSlackToken(slackRaw);
-    if (!sc.valid) {
-      $('slackMsg').textContent = sc.error;
-      $('status').textContent = sc.error;
-      return;
-    }
-    slackToken = sc.token;
-    const granted = await chrome.permissions.request({ origins: ['https://slack.com/*'] }).catch(() => false);
-    if (!granted) {
-      $('slackMsg').textContent = 'Slack host permission is required to sync your focus status.';
-      $('status').textContent = 'Slack permission not granted.';
-      return;
-    }
-  }
-  $('slackMsg').textContent = '';
-
   const next = {
     reason: $('reason').value.trim(),
     cap: Math.max(1, Math.min(50, parseInt($('cap').value, 10) || 7)),
     enabled: $('enabled').checked,
     rituals: { oneThing: $('ritualOne').checked, shutdown: $('ritualShut').checked },
     pact: { enabled: pactEnabled, url: pactUrl },
-    slack: { enabled: slackEnabled, token: slackToken },
     ...readRules()
   };
   if (next.schedule.on && !next.schedule.days.length) {
