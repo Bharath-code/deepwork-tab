@@ -53,7 +53,8 @@ HOW IT WORKS
 1. Set your cap. Default is 7. Pick your own number in one click.
 
 2. At the cap, the next new tab becomes a calm full-page pause instead of a
-   42nd tab. Four choices: shelve the page for later, close a tab you're done
+   42nd tab. Sign-in popups are never interrupted, and up to 3 pinned tabs
+   don't count. Four choices: shelve the page for later, close a tab you're done
    with, go back to what you were doing, or trigger a 30-minute Research Burst
    when you genuinely need extra tabs for a debugging sprint.
 
@@ -101,7 +102,7 @@ Pay once and own Pro offline forever. License keys are verified locally on your
 machine using public-key cryptography — no account and no recurring fee:
 
   · Ultra Focus sessions — lock your cap for 5 to 240 minutes during deep sprints
-  · Multi-site De-Pandora — optionally hide algorithmic feeds and sidebars on
+  · Hide feeds — optionally hide algorithmic feeds and sidebars on
     YouTube, X, Reddit, and LinkedIn (direct links and search still work;
     per-site permissions requested only when you opt in)
   · Stuck ramp — slows escape on domains you keep reopening repeatedly
@@ -122,7 +123,7 @@ on your machine. None of it is ever transmitted to our servers.
 
 At setup the extension asks once whether it may send one anonymous daily ping
 (a random install ID and today's date) so we know whether people still use it.
-Say no and it makes zero network requests.
+Say no and it sends us nothing.
 
 No account. No sign-up. No analytics SDK. No ads. No AI reading your tabs.
 The source code is public — verify instead of trusting:
@@ -135,7 +136,9 @@ github.com/Bharath-code/deepwork-tab
 
 ---
 
-## Screenshots — 1280×800, 5 ready in `store-listing/screenshots/`
+## Screenshots — 1280×800, in `store-listing/screenshots/`
+
+**Out of date: re-shoot before submitting.** The pause page, popup and setup changed on 2026-12-23.
 
 Regenerated in Warm Daylight Studio light mode via `./tools/preview/shots.sh`:
 

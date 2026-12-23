@@ -15,11 +15,13 @@
   <main>
     <article class="legal">
       <h1>Privacy policy</h1>
-      <p class="tag">Last updated 2026-12-22</p>
+      <p class="tag">Last updated 2026-12-23</p>
 
       <p>No browsing history leaves your machine. DeepWork Tab reads your open tabs, shelf notes, snapshots, and trigger insights locally using Chrome's <code>storage.local</code>. Tab titles, URLs, and anything you type stay strictly on your device.</p>
 
-      <p>At setup the extension asks whether it may send one anonymous daily ping so we can measure Day 14 retention. If you say no, it makes zero network requests. If you say yes, it sends a random install ID and the current date to our Cloudflare Worker stored in Cloudflare D1. Turning it off in Settings asks the server to delete that ID and generates a fresh local ID.</p>
+      <p>At setup the extension asks whether it may send one anonymous daily ping so we can measure Day 14 retention. If you say no, it sends us nothing. If you say yes, it sends a random install ID and the current date to our Cloudflare Worker stored in Cloudflare D1. Turning it off in Settings asks the server to delete that ID and generates a fresh local ID.</p>
+
+      <p>Text you type on a blank tab's pause page can be shelved as an address or a Google search link. It goes nowhere until you open it. The only other requests the extension causes are ones you set up yourself (the accountability webhook below) and the short page on our site that opens if you uninstall.</p>
 
       <p>Permissions the extension requests and why:</p>
       <ul>
