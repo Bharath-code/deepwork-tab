@@ -254,11 +254,13 @@ section {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--s2);
   margin-bottom: var(--s2);
 }
 
 h2 {
+  white-space: nowrap;
   font-size: var(--fs-ui);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -615,7 +617,7 @@ ul { list-style: none; }
   line-height: 28px;
 }
 
-.share[open] { flex-wrap: wrap; justify-content: flex-end; }
+.share[open] { flex-basis: 100%; flex-wrap: wrap; justify-content: flex-end; }
 
 .share summary { list-style: none; cursor: pointer; }
 
