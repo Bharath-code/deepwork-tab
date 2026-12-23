@@ -4,7 +4,8 @@ import {
   evaluateInterceptState,
   isHttpTarget,
   addRestoringUrls,
-  consumeRestoringUrl
+  consumeRestoringUrl,
+  typedTarget
 } from '../lib/intercept.js';
 
 const makeTabs = (n, extra = []) => [
@@ -132,4 +133,13 @@ test('addRestoringUrls and consumeRestoringUrl allow multi-tab snapshot restores
   const expired = consumeRestoringUrl(r1.remaining, urls[2], now + 20_000);
   assert.equal(expired.matched, false);
   assert.equal(expired.remaining.length, 0);
+});
+
+test('text typed on a blank tab becomes an address or a search', () => {
+  assert.deepEqual(typedTarget(' github.com/pulls '), { url: 'https://github.com/pulls', title: 'https://github.com/pulls' });
+  assert.equal(typedTarget('http://a.example/x').url, 'http://a.example/x');
+  assert.equal(typedTarget('localhost:3000').url, 'http://localhost:3000');
+  assert.deepEqual(typedTarget('css grid gap'), { url: 'https://www.google.com/search?q=css%20grid%20gap', title: 'css grid gap' });
+  assert.match(typedTarget('javascript:alert(1)').url, /^https:\/\/www\.google\.com\/search/);
+  assert.equal(typedTarget('   '), null);
 });

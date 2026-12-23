@@ -7,7 +7,7 @@ import { wrapFocus } from '../lib/focus.js';
 import { RULE_DEFAULTS, countedTabs, windowQueryFor } from '../lib/rules.js';
 import { FEELINGS, REOFFER_MS, reofferDue } from '../lib/habit.js';
 import { cleanThing } from '../lib/ritual.js';
-import { evaluateInterceptState, isHttpTarget } from '../lib/intercept.js';
+import { evaluateInterceptState, isHttpTarget, typedTarget } from '../lib/intercept.js';
 import { lensSvg } from '../shared/lens.js';
 import { domainOf, createFaviconNode } from '../shared/favicon.js';
 import { syncVaultNow } from '../shared/vault-sync.js';
@@ -20,7 +20,6 @@ const hasTarget = isHttpTarget(target);
 
 const HEADLINES = [
   'Pause before the next tab.',
-  'One more tab will not help.',
   'Pause. What were you doing?',
   'This is the moment that matters.',
   'Is this the thing?',
@@ -126,8 +125,15 @@ async function init() {
     $('feel').hidden = true;
     $('moreBtn').hidden = true;
     $('more').hidden = false;
-    $('closeBtn').classList.add('primary');
-    $('whereto').textContent = 'Close one tab and you are through. Its address is saved safely to your shelf.';
+    if (fromNewTab) {
+      $('intentLabel').textContent = 'What did you come to look up?';
+      $('intent').placeholder = 'Type it or paste a link, then press Enter';
+      $('whereto').textContent = 'Enter shelves it for later. Close one tab and you are through.';
+    } else {
+      $('intentKey').hidden = true;
+      $('closeBtn').classList.add('primary');
+      $('whereto').textContent = 'Close one tab and you are through. Its address is saved safely to your shelf.';
+    }
     $('whereto').hidden = false;
   }
 
@@ -142,7 +148,8 @@ async function init() {
   showReoffer();
   if (hasTarget) showLastReason();
   rampPending = armRamp(weekLog);
-  if (hasTarget) $('intent').focus();
+  if (hasTarget) $('queueBtn').focus();
+  else if (fromNewTab) $('intent').focus();
 }
 
 async function armRamp(weekLog) {
@@ -167,6 +174,7 @@ async function armRamp(weekLog) {
     $('actions').classList.remove('held');
     btn.disabled = false;
     queueArmed = true;
+    if (document.activeElement === document.body || document.activeElement === btn) btn.focus();
     announce('Shelve button ready');
   };
   const onVisible = () => {
@@ -245,7 +253,7 @@ async function logIntent() {
   $('intent').value = '';
 }
 
-async function enqueue(url, title = url, extra = {}) {
+async function enqueue(url, title = url, extra = {}, domain = domainOf(url)) {
   const { queue = [], snapshots = [], oneThing = null } = await chrome.storage.local.get({
     queue: [],
     snapshots: [],
@@ -255,7 +263,7 @@ async function enqueue(url, title = url, extra = {}) {
   if (next === queue) return;
   await chrome.storage.local.set({ queue: next });
   syncVaultNow({ queue: next, snapshots, oneThing }).catch(() => {});
-  if (next.length > queue.length) logEvent('queue', domainOf(url));
+  if (next.length > queue.length) logEvent('queue', domain);
 }
 
 async function closeSelf() {
@@ -362,6 +370,21 @@ async function laterIt() {
   closeSelf();
 }
 
+async function shelveTyped() {
+  const typed = typedTarget($('intent').value);
+  if (acting || !typed) return;
+  acting = true;
+  stopBreath();
+  await enqueue(typed.url, typed.title, {}, '');
+  logEvent('outcome', '', 'queued');
+  announce('Saved to your shelf');
+  $('targetTitle').textContent = titleFor(typed.url, typed.title);
+  $('targetUrl').textContent = shortUrl(typed.url);
+  $('targetX').hidden = false;
+  await fileAway('Saved to your shelf', '- taking you back to your work');
+  closeSelf();
+}
+
 async function goBack() {
   if (acting) return;
   stopBreath();
@@ -370,9 +393,9 @@ async function goBack() {
   await logIntent();
   logEvent('outcome', '', 'back');
   if (hasTarget) {
-    await enqueue(target, targetTitleParam || target, note ? { note } : {});
-    announce('Saved to your shelf, just in case');
-    await fileAway('Saved, just in case', '- waiting on your shelf');
+    await enqueue(target, targetTitleParam || target, { bucket: 'someday', ...(note ? { note } : {}) });
+    announce('Kept in Someday, just in case');
+    await fileAway('Saved, just in case', '- kept in Someday, not on your list for today');
     closeSelf();
   } else {
     closeSelf();
@@ -589,7 +612,15 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (typing) {
-    if (e.key === 'Enter' && hasTarget) queueIt();
+    if (e.key === 'Enter') {
+      if (hasTarget) queueIt();
+      else if (fromNewTab) shelveTyped();
+    }
+    return;
+  }
+  if (e.key === '/') {
+    e.preventDefault();
+    $('intent').focus();
     return;
   }
   if (e.key === 'Enter') {
