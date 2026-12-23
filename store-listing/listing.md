@@ -95,7 +95,7 @@ The complete core habit is free, permanently:
   · Optional Slack or Discord Accountability Pact webhook (zero URLs shared)
 
 
-PRO — $39 launch one-time ownership ($49 standard), no subscription
+PRO — $39 once, no subscription
 
 Pay once and own Pro offline forever. License keys are verified locally on your
 machine using public-key cryptography — no account and no recurring fee:
