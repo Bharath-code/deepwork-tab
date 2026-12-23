@@ -154,6 +154,15 @@ Regenerated in Warm Daylight Studio light mode via `./tools/preview/shots.sh`:
 
 ---
 
+## Promo tiles & social assets — ready in `store-listing/promo/`
+
+| Asset | File | Dimensions |
+|---|---|---|
+| Store icon | `icons/icon128.png` | 128×128 RGBA PNG (Deep Editorial Forest 7-segment Focus Lens) |
+| Small promo tile | `store-listing/promo/small-promo-440x280.png` | 440×280 24-bit RGB PNG |
+| Featured marquee tile | `store-listing/promo/marquee-promo-1400x560.png` | 1400×560 24-bit RGB PNG |
+| Social / Product Hunt OG cover | `store-listing/promo/og-cover-1200x630.png` | 1200×630 24-bit RGB PNG |
+
 ## Permission justifications
 
 Already updated in `store-listing/permissions.md`. Paste each justification verbatim into the Chrome Web Store review form.

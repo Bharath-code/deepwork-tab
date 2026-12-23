@@ -181,9 +181,12 @@ h2 {
   flex-shrink: 0;
 }
 
-.brand-mark {
+.brand-mark,
+.brand-logo {
   color: var(--accent);
   flex-shrink: 0;
+  border-radius: 7px;
+  display: block;
 }
 
 .site-nav {
